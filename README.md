@@ -40,3 +40,4 @@ Bundle ID：`com.tang.blindkeyboard`，最低 iOS 15。
 
 下载 `BlindKeyboard-unsigned.ipa` 后，用全能签 / SideStore 等工具
 用自己的证书签名安装。
+
