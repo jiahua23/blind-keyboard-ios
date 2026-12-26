@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>无字母盲打键盘</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:#fff;
+    background:
+      radial-gradient(120% 70% at 15% 0%, #3b5bdb 0%, transparent 55%),
+      radial-gradient(110% 70% at 90% 15%, #7048c9 0%, transparent 55%),
+      radial-gradient(120% 80% at 50% 110%, #0e7490 0%, transparent 60%),
+      linear-gradient(160deg,#101a33,#0a0f22 70%);
+    display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);
+  }
+  .glass{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+    box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);border-radius:22px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+  header .sub{font-size:11px;opacity:.75;margin-top:2px}
+  .stats{display:flex;gap:14px;text-align:center}
+  .stats b{display:block;font-size:17px}
+  .stats span{font-size:10px;opacity:.75}
+  .controls{display:flex;gap:8px;margin-top:10px}
+  .seg{flex:1;display:flex;padding:4px;border-radius:16px}
+  .seg button{flex:1;border:0;background:transparent;color:#fff;font-size:13px;padding:8px 2px;border-radius:12px;font-weight:600}
+  .seg button.on{background:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px}
+  .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+  .pinyin{font-size:24px;letter-spacing:5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pinyin .done{color:#4ade80}
+  .pinyin .cur{color:#fff;border-bottom:3px solid #fbbf24}
+  .pinyin .todo{color:rgba(255,255,255,.45)}
+  .hint{font-size:12px;opacity:.7;min-height:16px}
+  .hint.bad{color:#fca5a5;opacity:1}
+  .hint.near{color:#fcd34d;opacity:1}
+  .kb{padding:12px 10px 14px}
+  .row{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
+  .row:last-child{margin-bottom:0}
+  .key{position:relative;flex:1;max-width:64px;height:62px;border-radius:15px;border:1px solid rgba(255,255,255,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
+    box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.55);
+    color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .05s,box-shadow .05s,background .12s}
+  .key:active,.key.press{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+  .key.ok{background:linear-gradient(180deg,#4ade80,#16a34a)}
+  .key.near{background:linear-gradient(180deg,#fbbf24,#d97706)}
+  .key.bad{background:linear-gradient(180deg,#f87171,#dc2626)}
+  .key .bump{position:absolute;bottom:9px;width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .key.wide{flex:1.6;max-width:96px}
+  .kb.nine .key{height:70px;font-size:19px;max-width:none}
+  .actions{display:flex;gap:8px;margin-top:10px}
+  .actions button{flex:1;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;
+    background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .actions button.primary{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+  .overlay.show{display:flex}
+  .card{width:100%;max-width:420px;padding:22px;text-align:center;max-height:88vh;overflow:auto}
+  .card h2{font-size:22px;margin-bottom:6px}
+  .stars{font-size:34px;letter-spacing:6px;color:#fbbf24;text-shadow:0 4px 14px rgba(251,191,36,.5)}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
+  .grid div{background:rgba(255,255,255,.10);border-radius:14px;padding:10px 4px}
+  .grid b{display:block;font-size:20px}
+  .grid span{font-size:11px;opacity:.75}
+  .keymap{margin:10px 0 4px}
+  .keymap .row{margin-bottom:5px}
+  .keymap .key{height:38px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}
+  .card button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
+    background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .best{font-size:12px;opacity:.8;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="glass">
+  <div><h1>无字母盲打键盘</h1><div class="sub">纯单机键位记忆测试 · 预设词库</div></div>
+  <div class="stats">
+    <div><b id="stWords">0</b><span>完成词</span></div>
+    <div><b id="stAcc">—</b><span>准度</span></div>
+    <div><b id="stStreak">0</b><span>连对</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="seg glass" id="modeSeg">
+    <button data-mode="26" class="on">26 键全拼</button>
+    <button data-mode="9">9 键九宫格</button>
+  </div>
+</div>
+<div class="controls">
+  <div class="seg glass" id="bankSeg">
+    <button data-bank="daily" class="on">日常高频</button>
+    <button data-bank="campus">校园职场</button>
+    <button data-bank="long">长词地狱</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="word" id="word">准备</div>
+  <div class="pinyin" id="pinyin"></div>
+  <div class="hint" id="hint">键盘上没有字母，靠肌肉记忆打拼音</div>
+</div>
+
+<div class="kb glass" id="kb"></div>
+
+<div class="actions">
+  <button id="btnSkip">跳过这个词</button>
+  <button id="btnSettle" class="primary">结算成绩</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card glass">
+    <h2>本局成绩</h2>
+    <div class="stars" id="rStars">☆☆☆</div>
+    <div class="grid">
+      <div><b id="rAcc">0%</b><span>准度</span></div>
+      <div><b id="rWords">0</b><span>完成词</span></div>
+      <div><b id="rStreak">0</b><span>最高连对</span></div>
+      <div><b id="rPress">0</b><span>总按键</span></div>
+      <div><b id="rNear">0</b><span>偏一位</span></div>
+      <div><b id="rBad">0</b><span>按错</span></div>
+    </div>
+    <div style="font-size:13px;opacity:.85">正确键位图</div>
+    <div class="keymap" id="keymap"></div>
+    <div class="best" id="rBest"></div>
+    <button id="btnAgain">再来一局</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const BANKS = {
+daily: "你好:nihao 谢谢:xiexie 早上:zaoshang 晚上:wanshang 今天:jintian 明天:mingtian 昨天:zuotian 现在:xianzai 时间:shijian 朋友:pengyou 家人:jiaren 妈妈:mama 爸爸:baba 哥哥:gege 姐姐:jiejie 弟弟:didi 妹妹:meimei 孩子:haizi 吃饭:chifan 喝水:heshui 睡觉:shuijiao 起床:qichuang 上班:shangban 下班:xiaban 回家:huijia 出门:chumen 买菜:maicai 做饭:zuofan 洗澡:xizao 刷牙:shuaya 手机:shouji 电脑:diannao 电视:dianshi 空调:kongtiao 冰箱:bingxiang 洗衣机:xiyiji 热水器:reshuiqi 钥匙:yaoshi 钱包:qianbao 雨伞:yusan 眼镜:yanjing 衣服:yifu 鞋子:xiezi 袜子:wazi 帽子:maozi 苹果:pingguo 香蕉:xiangjiao 西瓜:xigua 葡萄:putao 草莓:caomei 橙子:chengzi 牛奶:niunai 面包:mianbao 鸡蛋:jidan 米饭:mifan 面条:miantiao 饺子:jiaozi 包子:baozi 咖啡:kafei 奶茶:naicha 啤酒:pijiu 天气:tianqi 下雨:xiayu 晴天:qingtian 阴天:yintian 刮风:guafeng 下雪:xiaxue 太阳:taiyang 月亮:yueliang 星星:xingxing 街道:jiedao 超市:chaoshi 菜市场:caishichang 公园:gongyuan 学校:xuexiao 医院:yiyuan 药店:yaodian 银行:yinhang 饭店:fandian 酒店:jiudian 车站:chezhan 机场:jichang 地铁:ditie 公交:gongjiao 出租车:chuzuche 自行车:zixingche 电动车:diandongche 摩托车:motuoche 开心:kaixin 快乐:kuaile 难过:nanguo 生气:shengqi 累了:leile 饿了:ele 渴了:kele 冷了:lengle 热了:rele 知道:zhidao 觉得:juede 喜欢:xihuan 讨厌:taoyan 想念:xiangnian 记得:jide 忘记:wangji 明白:mingbai 可以:keyi 应该:yinggai 需要:xuyao 想要:xiangyao 希望:xiwang 谢谢你:xiexieni 对不起:duibuqi 没关系:meiguanxi 再见:zaijian 晚安:wanan 加油:jiayou 厉害:lihai 漂亮:piaoliang 好看:haokan 好吃:haochi 好玩:haowan 便宜:pianyi 贵了:guile 方便:fangbian 麻烦:mafan 简单:jiandan 困难:kunnan 容易:rongyi 重要:zhongyao 小心:xiaoxin 慢点:mandian 快点:kuaidian 等等:dengdeng 马上:mashang 已经:yijing 还是:haishi 或者:huozhe 因为:yinwei 所以:suoyi 但是:danshi 如果:ruguo 然后:ranhou 其实:qishi 真的:zhende 特别:tebie 非常:feichang 十分:shifen 有点:youdian 一点:yidian 一起:yiqi 自己:ziji 大家:dajia 我们:women 你们:nimen 他们:tamen 这里:zheli 那里:nali 哪里:nali 什么时候:shenmeshihou 为什么:weishenme 怎么:zenme 多少:duoshao 几个:jige",
+campus: "学生:xuesheng 老师:laoshi 同学:tongxue 朋友:pengyou 教室:jiaoshi 宿舍:sushe 食堂:shitang 图书馆:tushuguan 操场:caochang 实验室:shiyanshi 办公室:bangongshi 会议室:huiyishi 课程:kecheng 作业:zuoye 考试:kaoshi 成绩:chengji 毕业:biye 实习:shixi 面试:mianshi 简历:jianli 工作:gongzuo 公司:gongsi 部门:bumen 经理:jingli 主管:zhuguan 同事:tongshi 客户:kehu 项目:xiangmu 方案:fangan 报告:baogao 汇报:huibao 会议:huiyi 邮件:youjian 文件:wenjian 合同:hetong 工资:gongzi 奖金:jiangjin 加班:jiaban 请假:qingjia 出差:chuchai 培训:peixun 学习:xuexi 复习:fuxi 预习:yuxi 练习:lianxi 作业本:zuoyeben 课本:keben 笔记:biji 笔记本:bijiben 铅笔:qianbi 钢笔:gangbi 橡皮:xiangpi 尺子:chizi 书包:shubao 课桌:kezhuo 黑板:heiban 粉笔:fenbi 投影:touying 电脑:diannao 键盘:jianpan 鼠标:shubiao 屏幕:pingmu 软件:ruanjian 硬件:yingjian 程序:chengxu 代码:daima 测试:ceshi 上线:shangxian 需求:xuqiu 产品:chanpin 设计:sheji 开发:kaifa 运营:yunying 销售:xiaoshou 市场:shichang 财务:caiwu 人事:rensi 行政:xingzheng 法务:fawu 客服:kefu 物流:wuliu 仓库:cangku 采购:caigou 质量:zhiliang 安全:anquan 效率:xiaolv 目标:mubiao 计划:jihua 总结:zongjie 复盘:fupan 沟通:goutong 协作:xiezuo 团队:tuandui 领导:lingdao 员工:yuangong 老板:laoban 创业:chuangye 投资:touzi 预算:yusuan 成本:chengben 利润:lirun 收入:shouru 支出:zhichu 报销:baoxiao 发票:fapiao 考勤:kaoqin 打卡:daka 迟到:chidao 早退:zaotui 假期:jiaqi 年假:nianjia 病假:bingjia 事假:shijia 产假:chanjia 婚假:hunjia 社保:shebao 公积金:gongjijin 五险一金:wuxianyijin 试用期:shiyongqi 转正:zhuanzheng 离职:lizhi 入职:ruzhi 招聘:zhaopin 应聘:yingpin 学历:xueli 学位:xuewei 专业:zhuanye 技能:jineng 经验:jingyan 证书:zhengshu 奖学金:jiangxuejin 助学金:zhuxuejin 社团:shetuan 学生会:xueshenghui 班长:banzhang 辅导员:fudaoyuan 教授:jiaoshou 博士:boshi 硕士:shuoshi 本科:benke 专科:zhuanke 高考:gaokao 中考:zhongkao 考研:kaoyan 考公:kaogong 论文:lunwen 答辩:dabian 开题:kaiti 文献:wenxian 参考:cankao 引用:yinyong",
+long: "一心一意:yixinyiyi 三心二意:sanxineryi 四面八方:simianbafang 五颜六色:wuyanliuse 六神无主:liushenwuzhu 七上八下:qishangbaxia 八仙过海:baxianguohai 九牛一毛:jiuniuyimao 十全十美:shiquanshimei 百发百中:baifabaizhong 千方百计:qianfangbaiji 万众一心:wanzhongyixin 心想事成:xinxiangshicheng 马到成功:madaochenggong 一帆风顺:yifanfengshun 龙马精神:longmajingshen 虎虎生威:huhushengwei 兔年大吉:tuniandaji 画龙点睛:hualongdianjing 画蛇添足:huashetianzu 守株待兔:shouzhudaitu 亡羊补牢:wangyangbulao 掩耳盗铃:yanerdaoling 自相矛盾:zixiangmaodun 刻舟求剑:kezhouqiujian 买椟还珠:maiduhuanzhu 叶公好龙:yegonghaolong 井底之蛙:jingdizhiwa 坐井观天:zuojingguantian 盲人摸象:mangrenmoxiang 对牛弹琴:duiniutanqin 狐假虎威:hujiahuwei 杯弓蛇影:beigongsheying 草木皆兵:caomujiebing 风声鹤唳:fengshengheli 望梅止渴:wangmeizhike 画饼充饥:huabingchongji 望洋兴叹:wangyangxingtan 一鼓作气:yiguzuoqi 再接再厉:zaijiezailli 坚持不懈:jianchibuxie 持之以恒:chizhiyiheng 全力以赴:quanliyifu 尽心尽力:jinxinjinli 任劳任怨:renlaorenyuan 兢兢业业:jingjingyeye 一丝不苟:yisibugou 精益求精:jingyiqujing 锦上添花:jinshangtianhua 雪中送炭:xuezhongsongtan 雨过天晴:yuguotianqing 风和日丽:fengherili 春暖花开:chunnuanhuakai 秋高气爽:qiugaoqishuang 山清水秀:shanshuiqingxiu 鸟语花香:niaoyuhuaxiang 莺歌燕舞:yinggeyanwu 万紫千红:wanziqianhong 绿水青山:lvshuiqingshan 金山银山:jinshanyinshan 人山人海:renshanrenhai 车水马龙:cheshuimalong 灯火辉煌:denghuohuihuang 张灯结彩:zhangdengjiecai 欢天喜地:huantianxidi 喜气洋洋:xiqiyangyang 笑逐颜开:xiaozhuyankai 眉开眼笑:meikaiyanxiao 心花怒放:xinhuanufang 兴高采烈:xinggaocailie 手舞足蹈:shouwuzudao 载歌载舞:zaigezaiwu 能歌善舞:nenggeshanwu 多才多艺:duocaiduoyi 博学多才:boxueducai 学富五车:xuefuwuche 才高八斗:caigaobadou 出口成章:chukouchengzhang 妙笔生花:miaobishenghua 下笔如神:xiabirushen 文思泉涌:wensiquanyong 滔滔不绝:taotaobujue 口若悬河:kourouxuanhe 能说会道:nengshuohuidao 伶牙俐齿:lingyalichi 随机应变:suijiyingbian 见机行事:jianjixingshi 当机立断:dangjiliduan 深思熟虑:shensishulv 三思而行:sansierxing 谨言慎行:jinyanshenxing 小心翼翼:xiaoxinyiyi 战战兢兢:zhanzhanjingjing 如履薄冰:rulvbaobing 临危不惧:linweibuju 镇定自若:zhendingziruo 泰然处之:tairanchuzhi 宠辱不惊:chongrubujing 淡泊名利:danbomingli 洁身自好:jieshenzihao 光明磊落:guangmingleiluo 堂堂正正:tangtangzhengzheng 顶天立地:dingtianlidi 浩然正气:haoranzhengqi 大义凛然:dayilinran 舍己为人:shejiweiren 助人为乐:zhurenweile 见义勇为:jianyiyongwei 拾金不昧:shijinbumei 尊老爱幼:zunlaoaiyou 团结友爱:tuanjieyouai 互帮互助:hubanghuzhu 同舟共济:tongzhougongji 患难与共:huannanyugong 风雨同舟:fengyutongzhou 携手并进:xieshoubingjin 齐心协力:qixinheli 众志成城:zhongzhichengcheng 万众瞩目:wanzhongzhumu 举世闻名:jushiwenming 名扬四海:mingyangshihai 威震四方:weizhensifang 声名远扬:shengmingyuanyang 家喻户晓:jiayuhuxiao 妇孺皆知:furujiezhi"
+};
+for (const k in BANKS) {
+  BANKS[k] = BANKS[k].trim().split(/\s+/).map(s => { const i = s.lastIndexOf(":"); return { w: s.slice(0,i), p: s.slice(i+1) }; });
+}
+
+const ROWS26 = ["qwertyuiop","asdfghjkl","zxcvbnm"];
+const GROUPS9 = {2:"abc",3:"def",4:"ghi",5:"jkl",6:"mno",7:"pqrs",8:"tuv",9:"wxyz"};
+const POS = {};
+ROWS26.forEach((r,y)=>[...r].forEach((ch,x)=>POS[ch]={x:x+(y===1?0.4:y===2?1.1:0),y}));
+
+let mode = "26", bank = "daily";
+let bag = [], cur = null, idx = 0;
+let presses=0, correct=0, near=0, bad=0, words=0, streak=0, bestStreak=0;
+
+const $ = id => document.getElementById(id);
+const kb = $("kb");
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function nextWord(){
+  if(!bag.length) bag = shuffle(BANKS[bank].slice());
+  cur = bag.pop(); idx = 0; render();
+}
+function render(){
+  $("word").textContent = cur ? cur.w : "准备";
+  const p = cur ? cur.p : "";
+  $("pinyin").innerHTML = [...p].map((ch,i)=>
+    `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${ch}</span>`).join("");
+  $("stWords").textContent = words;
+  $("stAcc").textContent = presses ? Math.round(correct/presses*100)+"%" : "—";
+  $("stStreak").textContent = streak;
+}
+function hint(t, cls){ const h=$("hint"); h.textContent=t; h.className="hint "+(cls||""); }
+
+function buildKeyboard(){
+  kb.innerHTML=""; kb.className = "kb glass" + (mode==="9" ? " nine" : "");
+  const mkKey = (label, val, wide, bump) => {
+    const b=document.createElement("button"); b.className="key"+(wide?" wide":"");
+    b.innerHTML = label + (bump ? '<span class="bump"></span>' : "");
+    b.dataset.val = val;
+    b.addEventListener("pointerdown", e=>{ e.preventDefault(); press(val, b); });
+    return b;
+  };
+  if(mode==="26"){
+    ROWS26.forEach((r,ri)=>{
+      const row=document.createElement("div"); row.className="row";
+      if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
+      [...r].forEach(ch=> row.appendChild(mkKey("", ch, false, ch==="f"||ch==="j")));
+      if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
+      kb.appendChild(row);
+    });
+  } else {
+    const layout=[[1,2,3],[4,5,6],[7,8,9],["",0,"DEL"]];
+    layout.forEach(r=>{
+      const row=document.createElement("div"); row.className="row";
+      r.forEach(v=>{
+        if(v===""){ const s=document.createElement("div"); s.style.flex="1"; row.appendChild(s); }
+        else if(v==="DEL") row.appendChild(mkKey("⌫","DEL"));
+        else row.appendChild(mkKey(String(v), String(v)));
+      });
+      kb.appendChild(row);
+    });
+  }
+}
+
+function flash(btn, cls){
+  btn.classList.add(cls);
+  setTimeout(()=>btn.classList.remove(cls), 180);
+}
+function press(val, btn){
+  if(!cur) return;
+  if(val==="DEL"){ if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
+  const target = cur.p[idx];
+  presses++;
+  let hit=false, isNear=false;
+  if(mode==="26"){
+    hit = val===target;
+    if(!hit && POS[val] && POS[target]){
+      const d=Math.hypot(POS[val].x-POS[target].x, POS[val].y-POS[target].y);
+      isNear = d<=1.15;
+    }
+  } else {
+    const g = GROUPS9[val] || "";
+    hit = g.includes(target);
+    if(!hit){
+      const tg = Object.keys(GROUPS9).find(k=>GROUPS9[k].includes(target));
+      isNear = Math.abs(Number(val)-Number(tg))===1;
+    }
+  }
+  if(hit){
+    correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+    flash(btn,"ok"); idx++;
+    if(idx>=cur.p.length){
+      words++; hint("✓ "+cur.w+" 完成，下一词","");
+      render(); setTimeout(nextWord, 260); return;
+    } else hint("");
+  } else if(isNear){
+    near++; streak=0; flash(btn,"near"); hint("偏了一位，再想想位置","near");
+  } else {
+    bad++; streak=0; flash(btn,"bad"); hint("不对，换个位置试试","bad");
+  }
+  render();
+}
+
+function reset(){
+  bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
+  hint("键盘上没有字母，靠肌肉记忆打拼音","");
+  nextWord();
+}
+function seg(id, attr, fn){
+  $(id).addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    [...$(id).children].forEach(x=>x.classList.toggle("on",x===b));
+    fn(b.dataset[attr]);
+  });
+}
+seg("modeSeg","mode",v=>{ mode=v; buildKeyboard(); reset(); });
+seg("bankSeg","bank",v=>{ bank=v; reset(); });
+$("btnSkip").addEventListener("click", ()=>{ streak=0; nextWord(); render(); });
+$("btnSettle").addEventListener("click", settle);
+$("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
+
+function settle(){
+  const acc = presses ? Math.round(correct/presses*100) : 0;
+  const stars = acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
+  $("rStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
+  $("rAcc").textContent = acc+"%";
+  $("rWords").textContent = words;
+  $("rStreak").textContent = bestStreak;
+  $("rPress").textContent = presses;
+  $("rNear").textContent = near;
+  $("rBad").textContent = bad;
+  const km=$("keymap"); km.innerHTML="";
+  if(mode==="26"){
+    ROWS26.forEach(r=>{
+      const row=document.createElement("div"); row.className="row";
+      [...r].forEach(ch=>{ const k=document.createElement("div"); k.className="key"; k.textContent=ch.toUpperCase(); row.appendChild(k); });
+      km.appendChild(row);
+    });
+  } else {
+    [[1,2,3],[4,5,6],[7,8,9]].forEach(r=>{
+      const row=document.createElement("div"); row.className="row";
+      r.forEach(v=>{ const k=document.createElement("div"); k.className="key";
+        k.textContent = v + (GROUPS9[v] ? " "+GROUPS9[v].toUpperCase() : ""); row.appendChild(k); });
+      km.appendChild(row);
+    });
+  }
+  try{
+    const key="blindkb-best-"+mode+"-"+bank;
+    const prev=JSON.parse(localStorage.getItem(key)||"null");
+    if(!prev || acc>prev.acc || (acc===prev.acc && words>prev.words)){
+      localStorage.setItem(key, JSON.stringify({acc,words,streak:bestStreak}));
+      $("rBest").textContent = "新纪录！历史最佳 "+acc+"% · "+words+" 词";
+    } else {
+      $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
+    }
+  }catch(e){ $("rBest").textContent=""; }
+  $("overlay").classList.add("show");
+}
+
+document.addEventListener("keydown", e=>{
+  const k=e.key.toLowerCase();
+  if(k==="backspace"){ const b=kb.querySelector('[data-val="DEL"]'); if(b) press("DEL",b); }
+  else if(/^[a-z0-9]$/.test(k)){
+    const b=kb.querySelector(`[data-val="${k}"]`); if(b) press(k,b);
+  }
+});
+document.addEventListener("gesturestart", e=>e.preventDefault());
+document.addEventListener("dblclick", e=>e.preventDefault());
+
+buildKeyboard();
+reset();
+</script>
+</body>
+</html>
