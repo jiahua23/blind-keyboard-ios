@@ -51,14 +51,15 @@
   .hint.near{color:#fcd34d;opacity:1}
   .kb{padding:10px 3px calc(env(safe-area-inset-bottom) + 8px);margin:0 -14px 0;border-radius:24px 24px 0 0}
   .row{display:flex;gap:3px;margin-bottom:8px;justify-content:center;padding:0}
+  .kb:not(.nine) .row{gap:5px;margin-bottom:11px}  /* 26键行距参考苹果键盘 */
   .row.r2{padding:0 5%}  /* 第二行错位半个键宽，键宽与第一行一致 */
   .row .spacer{flex:1.5}
   .row:last-child{margin-bottom:0}
-  .key{position:relative;flex:1;height:54px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
-    background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
-    box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.55);
+  .key{position:relative;flex:1;height:62px;border-radius:8px;border:1px solid rgba(255,255,255,.16);
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.20));
+    box-shadow:0 1px 0 rgba(0,0,0,.55),0 3px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45);
     color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .05s,box-shadow .05s,background .12s}
-  .key:active,.key.press{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+  .key:active,.key.press{transform:translateY(1px);box-shadow:0 0 0 rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4)}
   .key.ok{background:linear-gradient(180deg,#4ade80,#16a34a)}
   .key.near{background:linear-gradient(180deg,#fbbf24,#d97706)}
   .key.bad{background:linear-gradient(180deg,#f87171,#dc2626)}
@@ -178,9 +179,9 @@
   html.light .actions button.primary{color:#0284c7}
   html.light .kb{background:rgba(219,227,241,.78);border-color:rgba(255,255,255,.7);
     box-shadow:0 -6px 24px rgba(80,100,150,.16), inset 0 1px 0 rgba(255,255,255,.9)}
-  html.light .key{background:linear-gradient(180deg,#ffffff,#eef2f9);border-color:rgba(22,33,58,.05);color:#16213a;
-    box-shadow:0 4px 0 rgba(130,145,175,.55),0 8px 16px rgba(80,100,150,.18),inset 0 1px 0 #fff}
-  html.light .key:active,html.light .key.press{box-shadow:0 1px 0 rgba(130,145,175,.55),0 3px 8px rgba(80,100,150,.18),inset 0 1px 0 #fff}
+  html.light .key{background:linear-gradient(180deg,#ffffff,#fbfcfe);border-color:rgba(22,33,58,.04);color:#16213a;
+    box-shadow:0 1px 0 rgba(130,145,175,.65),0 2px 5px rgba(80,100,150,.16),inset 0 1px 0 #fff}
+  html.light .key:active,html.light .key.press{box-shadow:0 0 0 rgba(130,145,175,.5),0 1px 3px rgba(80,100,150,.18),inset 0 1px 0 #fff}
   html.light .key.ok{background:linear-gradient(180deg,#4ade80,#16a34a);color:#fff}
   html.light .key.near{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fff}
   html.light .key.bad{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff}
