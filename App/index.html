@@ -155,6 +155,14 @@ let presses=0, correct=0, near=0, bad=0, words=0, streak=0, bestStreak=0;
 const $ = id => document.getElementById(id);
 const kb = $("kb");
 
+// 原生触觉桥（iOS 壳注入）；浏览器环境没有该桥时静默跳过
+function haptic(kind){
+  try{
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptic;
+    if(h) h.postMessage(kind);
+  }catch(e){}
+}
+
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function nextWord(){
   if(!bag.length) bag = shuffle(BANKS[bank].slice());
@@ -208,7 +216,7 @@ function flash(btn, cls){
 }
 function press(val, btn){
   if(!cur) return;
-  if(val==="DEL"){ if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
+  if(val==="DEL"){ haptic("light"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
   const target = cur.p[idx];
   presses++;
   let hit=false, isNear=false;
@@ -230,12 +238,15 @@ function press(val, btn){
     correct++; streak++; bestStreak=Math.max(bestStreak,streak);
     flash(btn,"ok"); idx++;
     if(idx>=cur.p.length){
+      haptic("medium");
       words++; hint("✓ "+cur.w+" 完成，下一词","");
       render(); setTimeout(nextWord, 260); return;
-    } else hint("");
+    } else { haptic("light"); hint(""); }
   } else if(isNear){
+    haptic("medium");
     near++; streak=0; flash(btn,"near"); hint("偏了一位，再想想位置","near");
   } else {
+    haptic("warning");
     bad++; streak=0; flash(btn,"bad"); hint("不对，换个位置试试","bad");
   }
   render();
@@ -294,6 +305,7 @@ function settle(){
       $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
     }
   }catch(e){ $("rBest").textContent=""; }
+  haptic(stars>0 ? "success" : "light");
   $("overlay").classList.add("show");
 }
 
