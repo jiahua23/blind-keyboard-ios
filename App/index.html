@@ -15,7 +15,7 @@
       radial-gradient(120% 80% at 50% 110%, #0e7490 0%, transparent 60%),
       linear-gradient(160deg,#101a33,#0a0f22 70%);
     display:flex;flex-direction:column;
-    padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);
+    padding:calc(env(safe-area-inset-top) + 10px) 14px 0;
   }
   .glass{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
     backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
@@ -28,21 +28,34 @@
   .stats span{font-size:10px;opacity:.75}
   .controls{display:flex;gap:8px;margin-top:10px}
   .seg{flex:1;display:flex;padding:4px;border-radius:16px}
-  .seg button{flex:1;border:0;background:transparent;color:#fff;font-size:13px;padding:8px 2px;border-radius:12px;font-weight:600}
+  .seg button{flex:1;border:0;background:transparent;color:#fff;font-size:13px;padding:7px 2px;border-radius:12px;font-weight:600}
   .seg button.on{background:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
-  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px}
-  .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45)}
-  .pinyin{font-size:24px;letter-spacing:5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:88px;padding:0 4px}
+  .source{font-size:13px;opacity:.75;letter-spacing:2px;min-height:18px}
+  .race{display:none;width:100%;position:relative;padding-right:30px}
+  .race.on{display:block}
+  .lane{position:relative;height:36px;border-radius:12px;margin-bottom:6px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20)}
+  .lane::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 8px,transparent 8px 16px)}
+  .lane .tag{position:absolute;left:8px;top:3px;font-size:10px;opacity:.8;z-index:2}
+  .racer{position:absolute;top:50%;left:4%;transform:translate(-50%,-50%);font-size:25px;z-index:2;
+    transition:left .22s linear;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+  .finish{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:26px}
+  .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45);
+    text-align:center;line-height:1.25;max-width:100%;word-break:break-all}
+  .pinyin{font-size:24px;letter-spacing:5px;font-weight:600;font-variant-numeric:tabular-nums;
+    text-align:center;line-height:1.5;max-width:100%;word-break:break-all}
   .pinyin .done{color:#4ade80}
   .pinyin .cur{color:#fff;border-bottom:3px solid #fbbf24}
   .pinyin .todo{color:rgba(255,255,255,.45)}
   .hint{font-size:12px;opacity:.7;min-height:16px}
   .hint.bad{color:#fca5a5;opacity:1}
   .hint.near{color:#fcd34d;opacity:1}
-  .kb{padding:12px 10px 14px}
-  .row{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
+  .kb{padding:12px 6px calc(env(safe-area-inset-bottom) + 8px);margin:0 -8px 0;border-radius:24px 24px 0 0}
+  .row{display:flex;gap:5px;margin-bottom:10px;justify-content:center;padding:0 2px}
   .row:last-child{margin-bottom:0}
-  .key{position:relative;flex:1;max-width:64px;height:62px;border-radius:15px;border:1px solid rgba(255,255,255,.28);
+  .key{position:relative;flex:1;max-width:64px;height:60px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
     background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
     box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.55);
     color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .05s,box-shadow .05s,background .12s}
@@ -52,8 +65,12 @@
   .key.bad{background:linear-gradient(180deg,#f87171,#dc2626)}
   .key .bump{position:absolute;bottom:9px;width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .key.wide{flex:1.6;max-width:96px}
-  .kb.nine .key{height:70px;font-size:19px;max-width:none}
-  .actions{display:flex;gap:8px;margin-top:10px}
+  .kb.nine .key{height:72px;font-size:19px;max-width:none;flex-direction:column;gap:2px}
+  .key .letters{font-size:11px;font-weight:600;letter-spacing:2px;opacity:.85}
+  .quicktoggle{flex:none;width:64px;border-radius:16px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.10);color:#fff;font-size:13px;font-weight:700}
+  .quicktoggle.on{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .actions{display:flex;gap:8px;margin:10px 0}
   .actions button{flex:1;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;
     background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -118,35 +135,48 @@
 </header>
 
 <div class="controls">
+  <div class="seg glass" id="appModeSeg">
+    <button data-app="practice" class="on">练习模式</button>
+    <button data-app="race">🏁 竞速模式</button>
+  </div>
+</div>
+<div class="controls">
   <div class="seg glass" id="modeSeg">
     <button data-mode="26" class="on">26 键全拼</button>
     <button data-mode="9">9 键九宫格</button>
   </div>
+  <button class="quicktoggle" id="btnLetters" aria-label="显示字母">字母</button>
 </div>
 <div class="controls">
   <div class="seg glass" id="bankSeg">
     <button data-bank="daily" class="on">日常高频</button>
-    <button data-bank="campus">校园职场</button>
-    <button data-bank="long">长词地狱</button>
+    <button data-bank="idiom">成语</button>
+    <button data-bank="article">文章</button>
   </div>
 </div>
 
 <div class="stage">
+  <div class="race" id="raceTrack">
+    <div class="lane"><span class="tag">你</span><span class="racer" id="racerYou">🏃</span></div>
+    <div class="lane"><span class="tag">电脑</span><span class="racer" id="racerCpu">🤖</span></div>
+    <div class="finish">🏁</div>
+  </div>
+  <div class="source" id="source"></div>
   <div class="word" id="word">准备</div>
   <div class="pinyin" id="pinyin"></div>
   <div class="hint" id="hint">键盘上没有字母，靠肌肉记忆打拼音</div>
 </div>
-
-<div class="kb glass" id="kb"></div>
 
 <div class="actions">
   <button id="btnSkip">跳过这个词</button>
   <button id="btnSettle" class="primary">结算成绩</button>
 </div>
 
+<div class="kb glass" id="kb"></div>
+
 <div class="overlay" id="overlay">
   <div class="card glass">
-    <h2>本局成绩</h2>
+    <h2 id="rTitle">本局成绩</h2>
     <div class="stars" id="rStars">☆☆☆</div>
     <div class="grid">
       <div><b id="rAcc">0%</b><span>准度</span></div>
@@ -185,12 +215,16 @@
     <div class="setrow">
       <div><div class="lab">默认词库</div><div class="desc">打开 App 时的词库档位</div></div>
       <div class="miniseg" id="setBank">
-        <button data-v="daily">日常</button><button data-v="campus">校园</button><button data-v="long">长词</button>
+        <button data-v="daily">日常</button><button data-v="idiom">成语</button><button data-v="article">文章</button>
       </div>
     </div>
     <div class="setrow">
       <div><div class="lab">拼音提示</div><div class="desc">关掉后只显示进度点，更难</div></div>
       <button class="switch" id="setPinyin" aria-label="拼音提示"></button>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">显示字母</div><div class="desc">键帽上显示字母，方便学习键位</div></div>
+      <button class="switch" id="setLetters" aria-label="显示字母"></button>
     </div>
     <div class="setrow">
       <div><div class="lab">每局词数</div><div class="desc">打满自动结算，或无尽</div></div>
@@ -204,7 +238,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.3 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.4 · 设置自动保存</div>
   </div>
 </div>
 
@@ -212,11 +246,13 @@
 "use strict";
 const BANKS = {
 daily: "你好:nihao 谢谢:xiexie 早上:zaoshang 晚上:wanshang 今天:jintian 明天:mingtian 昨天:zuotian 现在:xianzai 时间:shijian 朋友:pengyou 家人:jiaren 妈妈:mama 爸爸:baba 哥哥:gege 姐姐:jiejie 弟弟:didi 妹妹:meimei 孩子:haizi 吃饭:chifan 喝水:heshui 睡觉:shuijiao 起床:qichuang 上班:shangban 下班:xiaban 回家:huijia 出门:chumen 买菜:maicai 做饭:zuofan 洗澡:xizao 刷牙:shuaya 手机:shouji 电脑:diannao 电视:dianshi 空调:kongtiao 冰箱:bingxiang 洗衣机:xiyiji 热水器:reshuiqi 钥匙:yaoshi 钱包:qianbao 雨伞:yusan 眼镜:yanjing 衣服:yifu 鞋子:xiezi 袜子:wazi 帽子:maozi 苹果:pingguo 香蕉:xiangjiao 西瓜:xigua 葡萄:putao 草莓:caomei 橙子:chengzi 牛奶:niunai 面包:mianbao 鸡蛋:jidan 米饭:mifan 面条:miantiao 饺子:jiaozi 包子:baozi 咖啡:kafei 奶茶:naicha 啤酒:pijiu 天气:tianqi 下雨:xiayu 晴天:qingtian 阴天:yintian 刮风:guafeng 下雪:xiaxue 太阳:taiyang 月亮:yueliang 星星:xingxing 街道:jiedao 超市:chaoshi 菜市场:caishichang 公园:gongyuan 学校:xuexiao 医院:yiyuan 药店:yaodian 银行:yinhang 饭店:fandian 酒店:jiudian 车站:chezhan 机场:jichang 地铁:ditie 公交:gongjiao 出租车:chuzuche 自行车:zixingche 电动车:diandongche 摩托车:motuoche 开心:kaixin 快乐:kuaile 难过:nanguo 生气:shengqi 累了:leile 饿了:ele 渴了:kele 冷了:lengle 热了:rele 知道:zhidao 觉得:juede 喜欢:xihuan 讨厌:taoyan 想念:xiangnian 记得:jide 忘记:wangji 明白:mingbai 可以:keyi 应该:yinggai 需要:xuyao 想要:xiangyao 希望:xiwang 谢谢你:xiexieni 对不起:duibuqi 没关系:meiguanxi 再见:zaijian 晚安:wanan 加油:jiayou 厉害:lihai 漂亮:piaoliang 好看:haokan 好吃:haochi 好玩:haowan 便宜:pianyi 贵了:guile 方便:fangbian 麻烦:mafan 简单:jiandan 困难:kunnan 容易:rongyi 重要:zhongyao 小心:xiaoxin 慢点:mandian 快点:kuaidian 等等:dengdeng 马上:mashang 已经:yijing 还是:haishi 或者:huozhe 因为:yinwei 所以:suoyi 但是:danshi 如果:ruguo 然后:ranhou 其实:qishi 真的:zhende 特别:tebie 非常:feichang 十分:shifen 有点:youdian 一点:yidian 一起:yiqi 自己:ziji 大家:dajia 我们:women 你们:nimen 他们:tamen 这里:zheli 那里:nali 哪里:nali 什么时候:shenmeshihou 为什么:weishenme 怎么:zenme 多少:duoshao 几个:jige",
-campus: "学生:xuesheng 老师:laoshi 同学:tongxue 朋友:pengyou 教室:jiaoshi 宿舍:sushe 食堂:shitang 图书馆:tushuguan 操场:caochang 实验室:shiyanshi 办公室:bangongshi 会议室:huiyishi 课程:kecheng 作业:zuoye 考试:kaoshi 成绩:chengji 毕业:biye 实习:shixi 面试:mianshi 简历:jianli 工作:gongzuo 公司:gongsi 部门:bumen 经理:jingli 主管:zhuguan 同事:tongshi 客户:kehu 项目:xiangmu 方案:fangan 报告:baogao 汇报:huibao 会议:huiyi 邮件:youjian 文件:wenjian 合同:hetong 工资:gongzi 奖金:jiangjin 加班:jiaban 请假:qingjia 出差:chuchai 培训:peixun 学习:xuexi 复习:fuxi 预习:yuxi 练习:lianxi 作业本:zuoyeben 课本:keben 笔记:biji 笔记本:bijiben 铅笔:qianbi 钢笔:gangbi 橡皮:xiangpi 尺子:chizi 书包:shubao 课桌:kezhuo 黑板:heiban 粉笔:fenbi 投影:touying 电脑:diannao 键盘:jianpan 鼠标:shubiao 屏幕:pingmu 软件:ruanjian 硬件:yingjian 程序:chengxu 代码:daima 测试:ceshi 上线:shangxian 需求:xuqiu 产品:chanpin 设计:sheji 开发:kaifa 运营:yunying 销售:xiaoshou 市场:shichang 财务:caiwu 人事:rensi 行政:xingzheng 法务:fawu 客服:kefu 物流:wuliu 仓库:cangku 采购:caigou 质量:zhiliang 安全:anquan 效率:xiaolv 目标:mubiao 计划:jihua 总结:zongjie 复盘:fupan 沟通:goutong 协作:xiezuo 团队:tuandui 领导:lingdao 员工:yuangong 老板:laoban 创业:chuangye 投资:touzi 预算:yusuan 成本:chengben 利润:lirun 收入:shouru 支出:zhichu 报销:baoxiao 发票:fapiao 考勤:kaoqin 打卡:daka 迟到:chidao 早退:zaotui 假期:jiaqi 年假:nianjia 病假:bingjia 事假:shijia 产假:chanjia 婚假:hunjia 社保:shebao 公积金:gongjijin 五险一金:wuxianyijin 试用期:shiyongqi 转正:zhuanzheng 离职:lizhi 入职:ruzhi 招聘:zhaopin 应聘:yingpin 学历:xueli 学位:xuewei 专业:zhuanye 技能:jineng 经验:jingyan 证书:zhengshu 奖学金:jiangxuejin 助学金:zhuxuejin 社团:shetuan 学生会:xueshenghui 班长:banzhang 辅导员:fudaoyuan 教授:jiaoshou 博士:boshi 硕士:shuoshi 本科:benke 专科:zhuanke 高考:gaokao 中考:zhongkao 考研:kaoyan 考公:kaogong 论文:lunwen 答辩:dabian 开题:kaiti 文献:wenxian 参考:cankao 引用:yinyong",
-long: "一心一意:yixinyiyi 三心二意:sanxineryi 四面八方:simianbafang 五颜六色:wuyanliuse 六神无主:liushenwuzhu 七上八下:qishangbaxia 八仙过海:baxianguohai 九牛一毛:jiuniuyimao 十全十美:shiquanshimei 百发百中:baifabaizhong 千方百计:qianfangbaiji 万众一心:wanzhongyixin 心想事成:xinxiangshicheng 马到成功:madaochenggong 一帆风顺:yifanfengshun 龙马精神:longmajingshen 虎虎生威:huhushengwei 兔年大吉:tuniandaji 画龙点睛:hualongdianjing 画蛇添足:huashetianzu 守株待兔:shouzhudaitu 亡羊补牢:wangyangbulao 掩耳盗铃:yanerdaoling 自相矛盾:zixiangmaodun 刻舟求剑:kezhouqiujian 买椟还珠:maiduhuanzhu 叶公好龙:yegonghaolong 井底之蛙:jingdizhiwa 坐井观天:zuojingguantian 盲人摸象:mangrenmoxiang 对牛弹琴:duiniutanqin 狐假虎威:hujiahuwei 杯弓蛇影:beigongsheying 草木皆兵:caomujiebing 风声鹤唳:fengshengheli 望梅止渴:wangmeizhike 画饼充饥:huabingchongji 望洋兴叹:wangyangxingtan 一鼓作气:yiguzuoqi 再接再厉:zaijiezailli 坚持不懈:jianchibuxie 持之以恒:chizhiyiheng 全力以赴:quanliyifu 尽心尽力:jinxinjinli 任劳任怨:renlaorenyuan 兢兢业业:jingjingyeye 一丝不苟:yisibugou 精益求精:jingyiqujing 锦上添花:jinshangtianhua 雪中送炭:xuezhongsongtan 雨过天晴:yuguotianqing 风和日丽:fengherili 春暖花开:chunnuanhuakai 秋高气爽:qiugaoqishuang 山清水秀:shanshuiqingxiu 鸟语花香:niaoyuhuaxiang 莺歌燕舞:yinggeyanwu 万紫千红:wanziqianhong 绿水青山:lvshuiqingshan 金山银山:jinshanyinshan 人山人海:renshanrenhai 车水马龙:cheshuimalong 灯火辉煌:denghuohuihuang 张灯结彩:zhangdengjiecai 欢天喜地:huantianxidi 喜气洋洋:xiqiyangyang 笑逐颜开:xiaozhuyankai 眉开眼笑:meikaiyanxiao 心花怒放:xinhuanufang 兴高采烈:xinggaocailie 手舞足蹈:shouwuzudao 载歌载舞:zaigezaiwu 能歌善舞:nenggeshanwu 多才多艺:duocaiduoyi 博学多才:boxueducai 学富五车:xuefuwuche 才高八斗:caigaobadou 出口成章:chukouchengzhang 妙笔生花:miaobishenghua 下笔如神:xiabirushen 文思泉涌:wensiquanyong 滔滔不绝:taotaobujue 口若悬河:kourouxuanhe 能说会道:nengshuohuidao 伶牙俐齿:lingyalichi 随机应变:suijiyingbian 见机行事:jianjixingshi 当机立断:dangjiliduan 深思熟虑:shensishulv 三思而行:sansierxing 谨言慎行:jinyanshenxing 小心翼翼:xiaoxinyiyi 战战兢兢:zhanzhanjingjing 如履薄冰:rulvbaobing 临危不惧:linweibuju 镇定自若:zhendingziruo 泰然处之:tairanchuzhi 宠辱不惊:chongrubujing 淡泊名利:danbomingli 洁身自好:jieshenzihao 光明磊落:guangmingleiluo 堂堂正正:tangtangzhengzheng 顶天立地:dingtianlidi 浩然正气:haoranzhengqi 大义凛然:dayilinran 舍己为人:shejiweiren 助人为乐:zhurenweile 见义勇为:jianyiyongwei 拾金不昧:shijinbumei 尊老爱幼:zunlaoaiyou 团结友爱:tuanjieyouai 互帮互助:hubanghuzhu 同舟共济:tongzhougongji 患难与共:huannanyugong 风雨同舟:fengyutongzhou 携手并进:xieshoubingjin 齐心协力:qixinheli 众志成城:zhongzhichengcheng 万众瞩目:wanzhongzhumu 举世闻名:jushiwenming 名扬四海:mingyangshihai 威震四方:weizhensifang 声名远扬:shengmingyuanyang 家喻户晓:jiayuhuxiao 妇孺皆知:furujiezhi"
+idiom: [{"w": "一心一意", "p": "yixinyiyi"}, {"w": "三心二意", "p": "sanxineryi"}, {"w": "四面八方", "p": "simianbafang"}, {"w": "五颜六色", "p": "wuyanliuse"}, {"w": "六神无主", "p": "liushenwuzhu"}, {"w": "七上八下", "p": "qishangbaxia"}, {"w": "八仙过海", "p": "baxianguohai"}, {"w": "九牛一毛", "p": "jiuniuyimao"}, {"w": "十全十美", "p": "shiquanshimei"}, {"w": "百发百中", "p": "baifabaizhong"}, {"w": "千方百计", "p": "qianfangbaiji"}, {"w": "万众一心", "p": "wanzhongyixin"}, {"w": "心想事成", "p": "xinxiangshicheng"}, {"w": "马到成功", "p": "madaochenggong"}, {"w": "一帆风顺", "p": "yifanfengshun"}, {"w": "龙马精神", "p": "longmajingshen"}, {"w": "画龙点睛", "p": "hualongdianjing"}, {"w": "画蛇添足", "p": "huashetianzu"}, {"w": "守株待兔", "p": "shouzhudaitu"}, {"w": "亡羊补牢", "p": "wangyangbulao"}, {"w": "掩耳盗铃", "p": "yanerdaoling"}, {"w": "自相矛盾", "p": "zixiangmaodun"}, {"w": "刻舟求剑", "p": "kezhouqiujian"}, {"w": "买椟还珠", "p": "maiduhuanzhu"}, {"w": "叶公好龙", "p": "yegonghaolong"}, {"w": "井底之蛙", "p": "jingdizhiwa"}, {"w": "坐井观天", "p": "zuojingguantian"}, {"w": "盲人摸象", "p": "mangrenmoxiang"}, {"w": "对牛弹琴", "p": "duiniutanqin"}, {"w": "狐假虎威", "p": "hujiahuwei"}, {"w": "杯弓蛇影", "p": "beigongsheying"}, {"w": "草木皆兵", "p": "caomujiebing"}, {"w": "风声鹤唳", "p": "fengshengheli"}, {"w": "望梅止渴", "p": "wangmeizhike"}, {"w": "画饼充饥", "p": "huabingchongji"}, {"w": "望洋兴叹", "p": "wangyangxingtan"}, {"w": "一鼓作气", "p": "yiguzuoqi"}, {"w": "再接再厉", "p": "zaijiezaili"}, {"w": "坚持不懈", "p": "jianchibuxie"}, {"w": "持之以恒", "p": "chizhiyiheng"}, {"w": "全力以赴", "p": "quanliyifu"}, {"w": "尽心尽力", "p": "jinxinjinli"}, {"w": "任劳任怨", "p": "renlaorenyuan"}, {"w": "兢兢业业", "p": "jingjingyeye"}, {"w": "一丝不苟", "p": "yisibugou"}, {"w": "精益求精", "p": "jingyiqiujing"}, {"w": "锦上添花", "p": "jinshangtianhua"}, {"w": "雪中送炭", "p": "xuezhongsongtan"}, {"w": "雨过天晴", "p": "yuguotianqing"}, {"w": "风和日丽", "p": "fengherili"}, {"w": "春暖花开", "p": "chunnuanhuakai"}, {"w": "秋高气爽", "p": "qiugaoqishuang"}, {"w": "山清水秀", "p": "shanqingshuixiu"}, {"w": "鸟语花香", "p": "niaoyuhuaxiang"}, {"w": "莺歌燕舞", "p": "yinggeyanwu"}, {"w": "万紫千红", "p": "wanziqianhong"}, {"w": "绿水青山", "p": "lvshuiqingshan"}, {"w": "人山人海", "p": "renshanrenhai"}, {"w": "车水马龙", "p": "cheshuimalong"}, {"w": "灯火辉煌", "p": "denghuohuihuang"}, {"w": "张灯结彩", "p": "zhangdengjiecai"}, {"w": "欢天喜地", "p": "huantianxidi"}, {"w": "喜气洋洋", "p": "xiqiyangyang"}, {"w": "笑逐颜开", "p": "xiaozhuyankai"}, {"w": "眉开眼笑", "p": "meikaiyanxiao"}, {"w": "心花怒放", "p": "xinhuanufang"}, {"w": "兴高采烈", "p": "xinggaocailie"}, {"w": "手舞足蹈", "p": "shouwuzudao"}, {"w": "载歌载舞", "p": "zaigezaiwu"}, {"w": "能歌善舞", "p": "nenggeshanwu"}, {"w": "多才多艺", "p": "duocaiduoyi"}, {"w": "博学多才", "p": "boxueduocai"}, {"w": "学富五车", "p": "xuefuwuche"}, {"w": "才高八斗", "p": "caigaobadou"}, {"w": "出口成章", "p": "chukouchengzhang"}, {"w": "妙笔生花", "p": "miaobishenghua"}, {"w": "下笔如神", "p": "xiabirushen"}, {"w": "文思泉涌", "p": "wensiquanyong"}, {"w": "滔滔不绝", "p": "taotaobujue"}, {"w": "口若悬河", "p": "kouruoxuanhe"}, {"w": "能说会道", "p": "nengshuohuidao"}, {"w": "伶牙俐齿", "p": "lingyalichi"}, {"w": "随机应变", "p": "suijiyingbian"}, {"w": "见机行事", "p": "jianjixingshi"}, {"w": "当机立断", "p": "dangjiliduan"}, {"w": "深思熟虑", "p": "shensishulv"}, {"w": "三思而行", "p": "sansierxing"}, {"w": "谨言慎行", "p": "jinyanshenxing"}, {"w": "小心翼翼", "p": "xiaoxinyiyi"}, {"w": "战战兢兢", "p": "zhanzhanjingjing"}, {"w": "如履薄冰", "p": "rulvbobing"}, {"w": "临危不惧", "p": "linweibuju"}, {"w": "镇定自若", "p": "zhendingziruo"}, {"w": "泰然处之", "p": "tairanchuzhi"}, {"w": "宠辱不惊", "p": "chongrubujing"}, {"w": "淡泊名利", "p": "danbomingli"}, {"w": "洁身自好", "p": "jieshenzihao"}, {"w": "光明磊落", "p": "guangmingleiluo"}, {"w": "堂堂正正", "p": "tangtangzhengzheng"}, {"w": "顶天立地", "p": "dingtianlidi"}, {"w": "浩然正气", "p": "haoranzhengqi"}, {"w": "大义凛然", "p": "dayilinran"}, {"w": "舍己为人", "p": "shejiweiren"}, {"w": "助人为乐", "p": "zhurenweile"}, {"w": "见义勇为", "p": "jianyiyongwei"}, {"w": "拾金不昧", "p": "shijinbumei"}, {"w": "尊老爱幼", "p": "zunlaoaiyou"}, {"w": "团结友爱", "p": "tuanjieyouai"}, {"w": "互帮互助", "p": "hubanghuzhu"}, {"w": "同舟共济", "p": "tongzhougongji"}, {"w": "患难与共", "p": "huannanyugong"}, {"w": "风雨同舟", "p": "fengyutongzhou"}, {"w": "携手并进", "p": "xieshoubingjin"}, {"w": "齐心协力", "p": "qixinxieli"}, {"w": "众志成城", "p": "zhongzhichengcheng"}, {"w": "万众瞩目", "p": "wanzhongzhumu"}, {"w": "举世闻名", "p": "jushiwenming"}, {"w": "名扬四海", "p": "mingyangsihai"}, {"w": "威震四方", "p": "weizhensifang"}, {"w": "声名远扬", "p": "shengmingyuanyang"}, {"w": "家喻户晓", "p": "jiayuhuxiao"}, {"w": "妇孺皆知", "p": "furujiezhi"}, {"w": "参差不齐", "p": "cencibuqi"}, {"w": "层出不穷", "p": "cengchubuqiong"}, {"w": "络绎不绝", "p": "luoyibujue"}, {"w": "川流不息", "p": "chuanliubuxi"}, {"w": "门庭若市", "p": "mentingruoshi"}, {"w": "热闹非凡", "p": "renaofeifan"}, {"w": "兴致勃勃", "p": "xingzhibobo"}, {"w": "津津有味", "p": "jinjinyouwei"}, {"w": "栩栩如生", "p": "xuxurusheng"}, {"w": "惟妙惟肖", "p": "weimiaoweixiao"}, {"w": "活灵活现", "p": "huolinghuoxian"}, {"w": "跃然纸上", "p": "yueranzhishang"}, {"w": "引人入胜", "p": "yinrenrusheng"}, {"w": "扣人心弦", "p": "kourenxinxian"}, {"w": "惊心动魄", "p": "jingxindongpo"}, {"w": "触目惊心", "p": "chumujingxin"}, {"w": "目瞪口呆", "p": "mudengkoudai"}, {"w": "瞠目结舌", "p": "chengmujieshe"}, {"w": "哑口无言", "p": "yakouwuyan"}, {"w": "无言以对", "p": "wuyanyidui"}, {"w": "沉默寡言", "p": "chenmoguayan"}, {"w": "夸夸其谈", "p": "kuakuaqitan"}, {"w": "侃侃而谈", "p": "kankanertan"}, {"w": "娓娓道来", "p": "weiweidaolai"}, {"w": "语重心长", "p": "yuzhongxinchang"}, {"w": "苦口婆心", "p": "kukoupoxin"}, {"w": "谆谆教诲", "p": "zhunzhunjiaohui"}, {"w": "循循善诱", "p": "xunxunshanyou"}, {"w": "因材施教", "p": "yincaishijiao"}, {"w": "有教无类", "p": "youjiaowulei"}, {"w": "温故知新", "p": "wenguzhixin"}, {"w": "学以致用", "p": "xueyizhiyong"}, {"w": "勤学好问", "p": "qinxuehaowen"}, {"w": "不耻下问", "p": "buchixiawen"}, {"w": "举一反三", "p": "juyifansan"}, {"w": "融会贯通", "p": "ronghuiguantong"}, {"w": "豁然开朗", "p": "huorankailang"}, {"w": "茅塞顿开", "p": "maosedunkai"}, {"w": "恍然大悟", "p": "huangrandawu"}, {"w": "如梦初醒", "p": "rumengchuxing"}, {"w": "醍醐灌顶", "p": "tihuguanding"}, {"w": "拨云见日", "p": "boyunjianri"}, {"w": "柳暗花明", "p": "liuanhuaming"}, {"w": "峰回路转", "p": "fenghuiluzhuan"}, {"w": "绝处逢生", "p": "juechufengsheng"}, {"w": "山穷水尽", "p": "shanqiongshuijin"}, {"w": "走投无路", "p": "zoutouwulu"}, {"w": "四面楚歌", "p": "simianchuge"}, {"w": "腹背受敌", "p": "fubeishoudi"}, {"w": "内忧外患", "p": "neiyouwaihuan"}, {"w": "岌岌可危", "p": "jijikewei"}, {"w": "危在旦夕", "p": "weizaidanxi"}, {"w": "千钧一发", "p": "qianjunyifa"}, {"w": "迫在眉睫", "p": "pozaimeijie"}, {"w": "燃眉之急", "p": "ranmeizhiji"}, {"w": "当务之急", "p": "dangwuzhiji"}, {"w": "刻不容缓", "p": "keburonghuan"}, {"w": "争分夺秒", "p": "zhengfenduomiao"}, {"w": "只争朝夕", "p": "zhizhengzhaoxi"}, {"w": "时不我待", "p": "shibuwodai"}, {"w": "光阴似箭", "p": "guangyinsijian"}, {"w": "日月如梭", "p": "riyuerusuo"}, {"w": "白驹过隙", "p": "baijuguoxi"}, {"w": "岁月如流", "p": "suiyueruliu"}, {"w": "沧海桑田", "p": "canghaisangtian"}, {"w": "物是人非", "p": "wushirenfei"}, {"w": "今非昔比", "p": "jinfeixibi"}, {"w": "恍如隔世", "p": "huangrugeshi"}, {"w": "一如既往", "p": "yirujiwang"}, {"w": "始终如一", "p": "shizhongruyi"}, {"w": "百折不挠", "p": "baizhebunao"}, {"w": "坚韧不拔", "p": "jianrenbuba"}, {"w": "锲而不舍", "p": "qieerbushe"}, {"w": "愚公移山", "p": "yugongyishan"}, {"w": "精卫填海", "p": "jingweitianhai"}, {"w": "夸父逐日", "p": "kuafuzhuri"}, {"w": "女娲补天", "p": "nvwabutian"}, {"w": "后羿射日", "p": "houyisheri"}, {"w": "嫦娥奔月", "p": "changebenyue"}, {"w": "牛郎织女", "p": "niulangzhinv"}, {"w": "沉鱼落雁", "p": "chenyuluoyan"}, {"w": "闭月羞花", "p": "biyuexiuhua"}, {"w": "国色天香", "p": "guosetianxiang"}, {"w": "花容月貌", "p": "huarongyuemao"}, {"w": "亭亭玉立", "p": "tingtingyuli"}, {"w": "眉清目秀", "p": "meiqingmuxiu"}, {"w": "虎背熊腰", "p": "hubeixiongyao"}, {"w": "身强力壮", "p": "shenqianglizhuang"}, {"w": "精神抖擞", "p": "jingshendousou"}, {"w": "神采奕奕", "p": "shencaiyiyi"}, {"w": "容光焕发", "p": "rongguanghuanfa"}, {"w": "满面春风", "p": "manmianchunfeng"}, {"w": "意气风发", "p": "yiqifengfa"}, {"w": "斗志昂扬", "p": "douzhiangyang"}, {"w": "热血沸腾", "p": "rexuefeiteng"}, {"w": "心潮澎湃", "p": "xinchaopengpai"}, {"w": "激动人心", "p": "jidongrenxin"}, {"w": "振奋人心", "p": "zhenfenrenxin"}, {"w": "鼓舞人心", "p": "guwurenxin"}, {"w": "感人肺腑", "p": "ganrenfeifu"}, {"w": "催人泪下", "p": "cuirenleixia"}, {"w": "潸然泪下", "p": "shanranleixia"}, {"w": "泣不成声", "p": "qibuchengsheng"}, {"w": "悲痛欲绝", "p": "beitongyujue"}, {"w": "痛不欲生", "p": "tongbuyusheng"}, {"w": "心如刀割", "p": "xinrudaoge"}, {"w": "肝肠寸断", "p": "ganchangcunduan"}, {"w": "愁眉苦脸", "p": "choumeikulian"}, {"w": "垂头丧气", "p": "chuitousangqi"}, {"w": "灰心丧气", "p": "huixinsangqi"}, {"w": "心灰意冷", "p": "xinhuiyileng"}, {"w": "万念俱灰", "p": "wannianjuhui"}, {"w": "坐立不安", "p": "zuolibuan"}, {"w": "心神不宁", "p": "xinshenbuning"}, {"w": "提心吊胆", "p": "tixindiaodan"}, {"w": "胆战心惊", "p": "danzhanxinjing"}, {"w": "毛骨悚然", "p": "maogusongran"}, {"w": "不寒而栗", "p": "buhanerli"}, {"w": "魂飞魄散", "p": "hunfeiposan"}, {"w": "惊慌失措", "p": "jinghuangshicuo"}, {"w": "手忙脚乱", "p": "shoumangjiaoluan"}, {"w": "慌慌张张", "p": "huanghuangzhangzhang"}, {"w": "匆匆忙忙", "p": "congcongmangmang"}, {"w": "急急忙忙", "p": "jijimangmang"}, {"w": "不慌不忙", "p": "buhuangbumang"}, {"w": "从容不迫", "p": "congrongbupo"}, {"w": "慢条斯理", "p": "mantiaosili"}, {"w": "不紧不慢", "p": "bujinbuman"}, {"w": "井井有条", "p": "jingjingyoutiao"}, {"w": "有条不紊", "p": "youtiaobuwen"}, {"w": "秩序井然", "p": "zhixujingran"}, {"w": "安安静静", "p": "ananjingjing"}, {"w": "鸦雀无声", "p": "yaquewusheng"}, {"w": "万籁俱寂", "p": "wanlaijuji"}, {"w": "悄无声息", "p": "qiaowushengxi"}, {"w": "无声无息", "p": "wushengwuxi"}, {"w": "默默无闻", "p": "momowuwen"}, {"w": "默默无言", "p": "momowuyan"}, {"w": "一言不发", "p": "yiyanbufa"}, {"w": "一声不吭", "p": "yishengbukeng"}, {"w": "守口如瓶", "p": "shoukouruping"}, {"w": "三缄其口", "p": "sanjianqikou"}, {"w": "讳莫如深", "p": "huimorushen"}, {"w": "秘而不宣", "p": "mierbuxuan"}, {"w": "心照不宣", "p": "xinzhaobuxuan"}, {"w": "不言而喻", "p": "buyaneryu"}, {"w": "显而易见", "p": "xianeryijian"}, {"w": "众所周知", "p": "zhongsuozhouzhi"}, {"w": "有目共睹", "p": "youmugongdu"}, {"w": "明明白白", "p": "mingmingbaibai"}, {"w": "清清楚楚", "p": "qingqingchuchu"}, {"w": "一清二楚", "p": "yiqingerchu"}, {"w": "心知肚明", "p": "xinzhiduming"}, {"w": "心中有数", "p": "xinzhongyoushu"}, {"w": "胸有成竹", "p": "xiongyouchengzhu"}, {"w": "成竹在胸", "p": "chengzhuzaixiong"}, {"w": "稳操胜券", "p": "wencaoshengquan"}, {"w": "胜券在握", "p": "shengquanzaiwo"}, {"w": "十拿九稳", "p": "shinajiuwen"}, {"w": "万无一失", "p": "wanwuyishi"}, {"w": "天衣无缝", "p": "tianyiwufeng"}, {"w": "无懈可击", "p": "wuxiekeji"}, {"w": "完美无缺", "p": "wanmeiwuque"}, {"w": "白璧无瑕", "p": "baibiwuxia"}, {"w": "美中不足", "p": "meizhongbuzu"}, {"w": "差强人意", "p": "chaqiangrenyi"}, {"w": "勉勉强强", "p": "mianmianqiangqiang"}, {"w": "马马虎虎", "p": "mamahuhu"}, {"w": "随随便便", "p": "suisuibianbian"}, {"w": "轻而易举", "p": "qingeryiju"}, {"w": "易如反掌", "p": "yirufanzhang"}, {"w": "唾手可得", "p": "tuoshoukede"}, {"w": "手到擒来", "p": "shoudaoqinlai"}, {"w": "瓮中捉鳖", "p": "wengzhongzhuobie"}, {"w": "探囊取物", "p": "tannangquwu"}],
+article: [{"w": "山不在高", "p": "shanbuzaigao", "s": "陋室铭·刘禹锡"}, {"w": "有仙则名", "p": "youxianzeming", "s": "陋室铭·刘禹锡"}, {"w": "水不在深", "p": "shuibuzaishen", "s": "陋室铭·刘禹锡"}, {"w": "有龙则灵", "p": "youlongzeling", "s": "陋室铭·刘禹锡"}, {"w": "斯是陋室", "p": "sishiloushi", "s": "陋室铭·刘禹锡"}, {"w": "惟吾德馨", "p": "weiwudexin", "s": "陋室铭·刘禹锡"}, {"w": "苔痕上阶绿", "p": "taihenshangjielv", "s": "陋室铭·刘禹锡"}, {"w": "草色入帘青", "p": "caoserulianqing", "s": "陋室铭·刘禹锡"}, {"w": "谈笑有鸿儒", "p": "tanxiaoyouhongru", "s": "陋室铭·刘禹锡"}, {"w": "往来无白丁", "p": "wanglaiwubaiding", "s": "陋室铭·刘禹锡"}, {"w": "可以调素琴", "p": "keyidiaosuqin", "s": "陋室铭·刘禹锡"}, {"w": "阅金经", "p": "yuejinjing", "s": "陋室铭·刘禹锡"}, {"w": "无丝竹之乱耳", "p": "wusizhuzhiluaner", "s": "陋室铭·刘禹锡"}, {"w": "无案牍之劳形", "p": "wuanduzhilaoxing", "s": "陋室铭·刘禹锡"}, {"w": "南阳诸葛庐", "p": "nanyangzhugelu", "s": "陋室铭·刘禹锡"}, {"w": "西蜀子云亭", "p": "xishuziyunting", "s": "陋室铭·刘禹锡"}, {"w": "孔子云", "p": "kongziyun", "s": "陋室铭·刘禹锡"}, {"w": "何陋之有", "p": "helouzhiyou", "s": "陋室铭·刘禹锡"}, {"w": "水陆草木之花", "p": "shuilucaomuzhihua", "s": "爱莲说·周敦颐"}, {"w": "可爱者甚蕃", "p": "keaizheshenfan", "s": "爱莲说·周敦颐"}, {"w": "晋陶渊明独爱菊", "p": "jintaoyuanmingduaiju", "s": "爱莲说·周敦颐"}, {"w": "自李唐来", "p": "zilitanglai", "s": "爱莲说·周敦颐"}, {"w": "世人甚爱牡丹", "p": "shirenshenaimudan", "s": "爱莲说·周敦颐"}, {"w": "予独爱莲之出淤泥而不染", "p": "yuduailianzhichuyunierburan", "s": "爱莲说·周敦颐"}, {"w": "濯清涟而不妖", "p": "zhuoqinglianerbuyao", "s": "爱莲说·周敦颐"}, {"w": "中通外直", "p": "zhongtongwaizhi", "s": "爱莲说·周敦颐"}, {"w": "不蔓不枝", "p": "bumanbuzhi", "s": "爱莲说·周敦颐"}, {"w": "香远益清", "p": "xiangyuanyiqing", "s": "爱莲说·周敦颐"}, {"w": "亭亭净植", "p": "tingtingjingzhi", "s": "爱莲说·周敦颐"}, {"w": "可远观而不可亵玩焉", "p": "keyuanguanerbukexiewanyan", "s": "爱莲说·周敦颐"}, {"w": "予谓菊", "p": "yuweiju", "s": "爱莲说·周敦颐"}, {"w": "花之隐逸者也", "p": "huazhiyinyizheye", "s": "爱莲说·周敦颐"}, {"w": "牡丹", "p": "mudan", "s": "爱莲说·周敦颐"}, {"w": "花之富贵者也", "p": "huazhifuguizheye", "s": "爱莲说·周敦颐"}, {"w": "花之君子者也", "p": "huazhijunzizheye", "s": "爱莲说·周敦颐"}, {"w": "菊之爱", "p": "juzhiai", "s": "爱莲说·周敦颐"}, {"w": "陶后鲜有闻", "p": "taohouxianyouwen", "s": "爱莲说·周敦颐"}, {"w": "莲之爱", "p": "lianzhiai", "s": "爱莲说·周敦颐"}, {"w": "同予者何人", "p": "tongyuzheheren", "s": "爱莲说·周敦颐"}, {"w": "牡丹之爱", "p": "mudanzhiai", "s": "爱莲说·周敦颐"}, {"w": "宜乎众矣", "p": "yihuzhongyi", "s": "爱莲说·周敦颐"}, {"w": "元丰六年十月十二日夜", "p": "yuanfengliunianshiyueshierriye", "s": "记承天寺夜游·苏轼"}, {"w": "解衣欲睡", "p": "jieyiyushui", "s": "记承天寺夜游·苏轼"}, {"w": "月色入户", "p": "yueseruhu", "s": "记承天寺夜游·苏轼"}, {"w": "欣然起行", "p": "xinranqixing", "s": "记承天寺夜游·苏轼"}, {"w": "念无与为乐者", "p": "nianwuyuweilezhe", "s": "记承天寺夜游·苏轼"}, {"w": "遂至承天寺寻张怀民", "p": "suizhichengtiansixunzhanghuaimin", "s": "记承天寺夜游·苏轼"}, {"w": "怀民亦未寝", "p": "huaiminyiweiqin", "s": "记承天寺夜游·苏轼"}, {"w": "相与步于中庭", "p": "xiangyubuyuzhongting", "s": "记承天寺夜游·苏轼"}, {"w": "庭下如积水空明", "p": "tingxiarujishuikongming", "s": "记承天寺夜游·苏轼"}, {"w": "水中藻荇交横", "p": "shuizhongzaoxingjiaoheng", "s": "记承天寺夜游·苏轼"}, {"w": "盖竹柏影也", "p": "gaizhubaiyingye", "s": "记承天寺夜游·苏轼"}, {"w": "何夜无月", "p": "heyewuyue", "s": "记承天寺夜游·苏轼"}, {"w": "何处无竹柏", "p": "hechuwuzhubai", "s": "记承天寺夜游·苏轼"}, {"w": "但少闲人如吾两人者耳", "p": "danshaoxianrenruwuliangrenzheer", "s": "记承天寺夜游·苏轼"}, {"w": "山川之美", "p": "shanchuanzhimei", "s": "答谢中书书·陶弘景"}, {"w": "古来共谈", "p": "gulaigongtan", "s": "答谢中书书·陶弘景"}, {"w": "高峰入云", "p": "gaofengruyun", "s": "答谢中书书·陶弘景"}, {"w": "清流见底", "p": "qingliujiandi", "s": "答谢中书书·陶弘景"}, {"w": "两岸石壁", "p": "lianganshibi", "s": "答谢中书书·陶弘景"}, {"w": "五色交辉", "p": "wusejiaohui", "s": "答谢中书书·陶弘景"}, {"w": "青林翠竹", "p": "qinglincuizhu", "s": "答谢中书书·陶弘景"}, {"w": "四时俱备", "p": "sishijubei", "s": "答谢中书书·陶弘景"}, {"w": "晓雾将歇", "p": "xiaowujiangxie", "s": "答谢中书书·陶弘景"}, {"w": "猿鸟乱鸣", "p": "yuanniaoluanming", "s": "答谢中书书·陶弘景"}, {"w": "夕日欲颓", "p": "xiriyutui", "s": "答谢中书书·陶弘景"}, {"w": "沉鳞竞跃", "p": "chenlinjingyue", "s": "答谢中书书·陶弘景"}, {"w": "实是欲界之仙都", "p": "shishiyujiezhixiandou", "s": "答谢中书书·陶弘景"}, {"w": "自康乐以来", "p": "zikangleyilai", "s": "答谢中书书·陶弘景"}, {"w": "未复有能与其奇者", "p": "weifuyounengyuqiqizhe", "s": "答谢中书书·陶弘景"}, {"w": "自三峡七百里中", "p": "zisanxiaqibailizhong", "s": "三峡·郦道元"}, {"w": "两岸连山", "p": "lianganlianshan", "s": "三峡·郦道元"}, {"w": "略无阙处", "p": "lvewuquechu", "s": "三峡·郦道元"}, {"w": "重岩叠嶂", "p": "chongyandiezhang", "s": "三峡·郦道元"}, {"w": "隐天蔽日", "p": "yintianbiri", "s": "三峡·郦道元"}, {"w": "自非亭午夜分", "p": "zifeitingwuyefen", "s": "三峡·郦道元"}, {"w": "不见曦月", "p": "bujianxiyue", "s": "三峡·郦道元"}, {"w": "至于夏水襄陵", "p": "zhiyuxiashuixiangling", "s": "三峡·郦道元"}, {"w": "沿溯阻绝", "p": "yansuzujue", "s": "三峡·郦道元"}, {"w": "或王命急宣", "p": "huowangmingjixuan", "s": "三峡·郦道元"}, {"w": "有时朝发白帝", "p": "youshichaofabaidi", "s": "三峡·郦道元"}, {"w": "暮到江陵", "p": "mudaojiangling", "s": "三峡·郦道元"}, {"w": "其间千二百里", "p": "qijianqianerbaili", "s": "三峡·郦道元"}, {"w": "虽乘奔御风", "p": "suichengbenyufeng", "s": "三峡·郦道元"}, {"w": "不以疾也", "p": "buyijiye", "s": "三峡·郦道元"}, {"w": "春冬之时", "p": "chundongzhishi", "s": "三峡·郦道元"}, {"w": "则素湍绿潭", "p": "zesutuanlvtan", "s": "三峡·郦道元"}, {"w": "回清倒影", "p": "huiqingdaoying", "s": "三峡·郦道元"}, {"w": "绝巘多生怪柏", "p": "jueyanduoshengguaibai", "s": "三峡·郦道元"}, {"w": "悬泉瀑布", "p": "xuanquanpubu", "s": "三峡·郦道元"}, {"w": "飞漱其间", "p": "feishuqijian", "s": "三峡·郦道元"}, {"w": "清荣峻茂", "p": "qingrongjunmao", "s": "三峡·郦道元"}, {"w": "良多趣味", "p": "liangduoquwei", "s": "三峡·郦道元"}, {"w": "每至晴初霜旦", "p": "meizhiqingchushuangdan", "s": "三峡·郦道元"}, {"w": "林寒涧肃", "p": "linhanjiansu", "s": "三峡·郦道元"}, {"w": "常有高猿长啸", "p": "changyougaoyuanchangxiao", "s": "三峡·郦道元"}, {"w": "属引凄异", "p": "zhuyinqiyi", "s": "三峡·郦道元"}, {"w": "空谷传响", "p": "kongguchuanxiang", "s": "三峡·郦道元"}, {"w": "哀转久绝", "p": "aizhuanjiujue", "s": "三峡·郦道元"}, {"w": "故渔者歌曰", "p": "guyuzhegeyue", "s": "三峡·郦道元"}, {"w": "巴东三峡巫峡长", "p": "badongsanxiawuxiazhang", "s": "三峡·郦道元"}, {"w": "猿鸣三声泪沾裳", "p": "yuanmingsanshengleizhanshang", "s": "三峡·郦道元"}, {"w": "从小丘西行百二十步", "p": "congxiaoqiuxixingbaiershibu", "s": "小石潭记·柳宗元"}, {"w": "隔篁竹", "p": "gehuangzhu", "s": "小石潭记·柳宗元"}, {"w": "闻水声", "p": "wenshuisheng", "s": "小石潭记·柳宗元"}, {"w": "如鸣佩环", "p": "rumingpeihuan", "s": "小石潭记·柳宗元"}, {"w": "心乐之", "p": "xinlezhi", "s": "小石潭记·柳宗元"}, {"w": "伐竹取道", "p": "fazhuqudao", "s": "小石潭记·柳宗元"}, {"w": "下见小潭", "p": "xiajianxiaotan", "s": "小石潭记·柳宗元"}, {"w": "水尤清冽", "p": "shuiyouqinglie", "s": "小石潭记·柳宗元"}, {"w": "全石以为底", "p": "quanshiyiweidi", "s": "小石潭记·柳宗元"}, {"w": "近岸", "p": "jinan", "s": "小石潭记·柳宗元"}, {"w": "卷石底以出", "p": "juanshidiyichu", "s": "小石潭记·柳宗元"}, {"w": "为坻", "p": "weichi", "s": "小石潭记·柳宗元"}, {"w": "为屿", "p": "weiyu", "s": "小石潭记·柳宗元"}, {"w": "为嵁", "p": "weikan", "s": "小石潭记·柳宗元"}, {"w": "为岩", "p": "weiyan", "s": "小石潭记·柳宗元"}, {"w": "青树翠蔓", "p": "qingshucuiman", "s": "小石潭记·柳宗元"}, {"w": "蒙络摇缀", "p": "mengluoyaozhui", "s": "小石潭记·柳宗元"}, {"w": "参差披拂", "p": "cencipifu", "s": "小石潭记·柳宗元"}, {"w": "潭中鱼可百许头", "p": "tanzhongyukebaixutou", "s": "小石潭记·柳宗元"}, {"w": "皆若空游无所依", "p": "jieruokongyouwusuoyi", "s": "小石潭记·柳宗元"}, {"w": "日光下澈", "p": "riguangxiache", "s": "小石潭记·柳宗元"}, {"w": "影布石上", "p": "yingbushishang", "s": "小石潭记·柳宗元"}, {"w": "佁然不动", "p": "yiranbudong", "s": "小石潭记·柳宗元"}, {"w": "俶尔远逝", "p": "chueryuanshi", "s": "小石潭记·柳宗元"}, {"w": "往来翕忽", "p": "wanglaixihu", "s": "小石潭记·柳宗元"}, {"w": "似与游者相乐", "p": "shiyuyouzhexiangle", "s": "小石潭记·柳宗元"}, {"w": "潭西南而望", "p": "tanxinanerwang", "s": "小石潭记·柳宗元"}, {"w": "斗折蛇行", "p": "douzheshexing", "s": "小石潭记·柳宗元"}, {"w": "明灭可见", "p": "mingmiekejian", "s": "小石潭记·柳宗元"}, {"w": "其岸势犬牙差互", "p": "qianshiquanyachahu", "s": "小石潭记·柳宗元"}, {"w": "不可知其源", "p": "bukezhiqiyuan", "s": "小石潭记·柳宗元"}, {"w": "坐潭上", "p": "zuotanshang", "s": "小石潭记·柳宗元"}, {"w": "四面竹树环合", "p": "simianzhushuhuanhe", "s": "小石潭记·柳宗元"}, {"w": "寂寥无人", "p": "jiliaowuren", "s": "小石潭记·柳宗元"}, {"w": "凄神寒骨", "p": "qishenhangu", "s": "小石潭记·柳宗元"}, {"w": "悄怆幽邃", "p": "qiaochuangyousui", "s": "小石潭记·柳宗元"}, {"w": "以其境过清", "p": "yiqijingguoqing", "s": "小石潭记·柳宗元"}, {"w": "不可久居", "p": "bukejiuju", "s": "小石潭记·柳宗元"}, {"w": "乃记之而去", "p": "naijizhierqu", "s": "小石潭记·柳宗元"}, {"w": "晋太元中", "p": "jintaiyuanzhong", "s": "桃花源记·陶渊明"}, {"w": "武陵人捕鱼为业", "p": "wulingrenbuyuweiye", "s": "桃花源记·陶渊明"}, {"w": "缘溪行", "p": "yuanxixing", "s": "桃花源记·陶渊明"}, {"w": "忘路之远近", "p": "wangluzhiyuanjin", "s": "桃花源记·陶渊明"}, {"w": "忽逢桃花林", "p": "hufengtaohualin", "s": "桃花源记·陶渊明"}, {"w": "夹岸数百步", "p": "jiaanshubaibu", "s": "桃花源记·陶渊明"}, {"w": "中无杂树", "p": "zhongwuzashu", "s": "桃花源记·陶渊明"}, {"w": "芳草鲜美", "p": "fangcaoxianmei", "s": "桃花源记·陶渊明"}, {"w": "落英缤纷", "p": "luoyingbinfen", "s": "桃花源记·陶渊明"}, {"w": "渔人甚异之", "p": "yurenshenyizhi", "s": "桃花源记·陶渊明"}, {"w": "复前行", "p": "fuqianxing", "s": "桃花源记·陶渊明"}, {"w": "欲穷其林", "p": "yuqiongqilin", "s": "桃花源记·陶渊明"}, {"w": "林尽水源", "p": "linjinshuiyuan", "s": "桃花源记·陶渊明"}, {"w": "便得一山", "p": "biandeyishan", "s": "桃花源记·陶渊明"}, {"w": "山有小口", "p": "shanyouxiaokou", "s": "桃花源记·陶渊明"}, {"w": "仿佛若有光", "p": "fangfuruoyouguang", "s": "桃花源记·陶渊明"}, {"w": "便舍船", "p": "bianshechuan", "s": "桃花源记·陶渊明"}, {"w": "从口入", "p": "congkouru", "s": "桃花源记·陶渊明"}, {"w": "初极狭", "p": "chujixia", "s": "桃花源记·陶渊明"}, {"w": "才通人", "p": "caitongren", "s": "桃花源记·陶渊明"}, {"w": "复行数十步", "p": "fuxingshushibu", "s": "桃花源记·陶渊明"}, {"w": "豁然开朗", "p": "huorankailang", "s": "桃花源记·陶渊明"}, {"w": "土地平旷", "p": "tudipingkuang", "s": "桃花源记·陶渊明"}, {"w": "屋舍俨然", "p": "wusheyanran", "s": "桃花源记·陶渊明"}, {"w": "有良田美池桑竹之属", "p": "youliangtianmeichisangzhuzhishu", "s": "桃花源记·陶渊明"}, {"w": "阡陌交通", "p": "qianmojiaotong", "s": "桃花源记·陶渊明"}, {"w": "鸡犬相闻", "p": "jiquanxiangwen", "s": "桃花源记·陶渊明"}, {"w": "其中往来种作", "p": "qizhongwanglaizhongzuo", "s": "桃花源记·陶渊明"}, {"w": "男女衣着", "p": "nannvyizhuo", "s": "桃花源记·陶渊明"}, {"w": "悉如外人", "p": "xiruwairen", "s": "桃花源记·陶渊明"}, {"w": "黄发垂髫", "p": "huangfachuitiao", "s": "桃花源记·陶渊明"}, {"w": "并怡然自乐", "p": "bingyiranzile", "s": "桃花源记·陶渊明"}, {"w": "见渔人", "p": "jianyuren", "s": "桃花源记·陶渊明"}, {"w": "乃大惊", "p": "naidajing", "s": "桃花源记·陶渊明"}, {"w": "问所从来", "p": "wensuoconglai", "s": "桃花源记·陶渊明"}, {"w": "具答之", "p": "judazhi", "s": "桃花源记·陶渊明"}, {"w": "便要还家", "p": "bianyaohuanjia", "s": "桃花源记·陶渊明"}, {"w": "设酒杀鸡作食", "p": "shejiushajizuoshi", "s": "桃花源记·陶渊明"}, {"w": "村中闻有此人", "p": "cunzhongwenyouciren", "s": "桃花源记·陶渊明"}, {"w": "咸来问讯", "p": "xianlaiwenxun", "s": "桃花源记·陶渊明"}, {"w": "自云先世避秦时乱", "p": "ziyunxianshibiqinshiluan", "s": "桃花源记·陶渊明"}, {"w": "率妻子邑人来此绝境", "p": "lvqiziyirenlaicijuejing", "s": "桃花源记·陶渊明"}, {"w": "不复出焉", "p": "bufuchuyan", "s": "桃花源记·陶渊明"}, {"w": "遂与外人间隔", "p": "suiyuwairenjiange", "s": "桃花源记·陶渊明"}, {"w": "问今是何世", "p": "wenjinshiheshi", "s": "桃花源记·陶渊明"}, {"w": "乃不知有汉", "p": "naibuzhiyouhan", "s": "桃花源记·陶渊明"}, {"w": "无论魏晋", "p": "wulunweijin", "s": "桃花源记·陶渊明"}, {"w": "此人一一为具言所闻", "p": "cirenyiyiweijuyansuowen", "s": "桃花源记·陶渊明"}, {"w": "皆叹惋", "p": "jietanwan", "s": "桃花源记·陶渊明"}, {"w": "余人各复延至其家", "p": "yurengefuyanzhiqijia", "s": "桃花源记·陶渊明"}, {"w": "皆出酒食", "p": "jiechujiushi", "s": "桃花源记·陶渊明"}, {"w": "停数日", "p": "tingshuri", "s": "桃花源记·陶渊明"}, {"w": "辞去", "p": "ciqu", "s": "桃花源记·陶渊明"}, {"w": "此中人语云", "p": "cizhongrenyuyun", "s": "桃花源记·陶渊明"}, {"w": "不足为外人道也", "p": "buzuweiwairendaoye", "s": "桃花源记·陶渊明"}, {"w": "既出", "p": "jichu", "s": "桃花源记·陶渊明"}, {"w": "得其船", "p": "deqichuan", "s": "桃花源记·陶渊明"}, {"w": "便扶向路", "p": "bianfuxianglu", "s": "桃花源记·陶渊明"}, {"w": "处处志之", "p": "chuchuzhizhi", "s": "桃花源记·陶渊明"}, {"w": "及郡下", "p": "jijunxia", "s": "桃花源记·陶渊明"}, {"w": "诣太守", "p": "yitaishou", "s": "桃花源记·陶渊明"}, {"w": "说如此", "p": "shuoruci", "s": "桃花源记·陶渊明"}, {"w": "太守即遣人随其往", "p": "taishoujiqianrensuiqiwang", "s": "桃花源记·陶渊明"}, {"w": "寻向所志", "p": "xunxiangsuozhi", "s": "桃花源记·陶渊明"}, {"w": "遂迷", "p": "suimi", "s": "桃花源记·陶渊明"}, {"w": "不复得路", "p": "bufudelu", "s": "桃花源记·陶渊明"}, {"w": "南阳刘子骥", "p": "nanyangliuziji", "s": "桃花源记·陶渊明"}, {"w": "高尚士也", "p": "gaoshangshiye", "s": "桃花源记·陶渊明"}, {"w": "闻之", "p": "wenzhi", "s": "桃花源记·陶渊明"}, {"w": "欣然规往", "p": "xinranguiwang", "s": "桃花源记·陶渊明"}, {"w": "未果", "p": "weiguo", "s": "桃花源记·陶渊明"}, {"w": "寻病终", "p": "xunbingzhong", "s": "桃花源记·陶渊明"}, {"w": "后遂无问津者", "p": "housuiwuwenjinzhe", "s": "桃花源记·陶渊明"}, {"w": "庆历四年春", "p": "qinglisinianchun", "s": "岳阳楼记·范仲淹"}, {"w": "滕子京谪守巴陵郡", "p": "tengzijingzheshoubalingjun", "s": "岳阳楼记·范仲淹"}, {"w": "越明年", "p": "yuemingnian", "s": "岳阳楼记·范仲淹"}, {"w": "政通人和", "p": "zhengtongrenhe", "s": "岳阳楼记·范仲淹"}, {"w": "百废具兴", "p": "baifeijuxing", "s": "岳阳楼记·范仲淹"}, {"w": "乃重修岳阳楼", "p": "naichongxiuyueyanglou", "s": "岳阳楼记·范仲淹"}, {"w": "增其旧制", "p": "zengqijiuzhi", "s": "岳阳楼记·范仲淹"}, {"w": "刻唐贤今人诗赋于其上", "p": "ketangxianjinrenshifuyuqishang", "s": "岳阳楼记·范仲淹"}, {"w": "属予作文以记之", "p": "zhuyuzuowenyijizhi", "s": "岳阳楼记·范仲淹"}, {"w": "予观夫巴陵胜状", "p": "yuguanfubalingshengzhuang", "s": "岳阳楼记·范仲淹"}, {"w": "在洞庭一湖", "p": "zaidongtingyihu", "s": "岳阳楼记·范仲淹"}, {"w": "衔远山", "p": "xianyuanshan", "s": "岳阳楼记·范仲淹"}, {"w": "吞长江", "p": "tunchangjiang", "s": "岳阳楼记·范仲淹"}, {"w": "浩浩汤汤", "p": "haohaoshangshang", "s": "岳阳楼记·范仲淹"}, {"w": "横无际涯", "p": "hengwujiya", "s": "岳阳楼记·范仲淹"}, {"w": "朝晖夕阴", "p": "zhaohuixiyin", "s": "岳阳楼记·范仲淹"}, {"w": "气象万千", "p": "qixiangwanqian", "s": "岳阳楼记·范仲淹"}, {"w": "此则岳阳楼之大观也", "p": "cizeyueyanglouzhidaguanye", "s": "岳阳楼记·范仲淹"}, {"w": "前人之述备矣", "p": "qianrenzhishubeiyi", "s": "岳阳楼记·范仲淹"}, {"w": "然则北通巫峡", "p": "ranzebeitongwuxia", "s": "岳阳楼记·范仲淹"}, {"w": "南极潇湘", "p": "nanjixiaoxiang", "s": "岳阳楼记·范仲淹"}, {"w": "迁客骚人", "p": "qiankesaoren", "s": "岳阳楼记·范仲淹"}, {"w": "多会于此", "p": "duohuiyuci", "s": "岳阳楼记·范仲淹"}, {"w": "览物之情", "p": "lanwuzhiqing", "s": "岳阳楼记·范仲淹"}, {"w": "得无异乎", "p": "dewuyihu", "s": "岳阳楼记·范仲淹"}, {"w": "若夫霪雨霏霏", "p": "ruofuyinyufeifei", "s": "岳阳楼记·范仲淹"}, {"w": "连月不开", "p": "lianyuebukai", "s": "岳阳楼记·范仲淹"}, {"w": "阴风怒号", "p": "yinfengnuhao", "s": "岳阳楼记·范仲淹"}, {"w": "浊浪排空", "p": "zhuolangpaikong", "s": "岳阳楼记·范仲淹"}, {"w": "日星隐曜", "p": "rixingyinyao", "s": "岳阳楼记·范仲淹"}, {"w": "山岳潜形", "p": "shanyueqianxing", "s": "岳阳楼记·范仲淹"}, {"w": "商旅不行", "p": "shanglvbuxing", "s": "岳阳楼记·范仲淹"}, {"w": "樯倾楫摧", "p": "qiangqingjicui", "s": "岳阳楼记·范仲淹"}, {"w": "薄暮冥冥", "p": "bomumingming", "s": "岳阳楼记·范仲淹"}, {"w": "虎啸猿啼", "p": "huxiaoyuanti", "s": "岳阳楼记·范仲淹"}, {"w": "登斯楼也", "p": "dengsilouye", "s": "岳阳楼记·范仲淹"}, {"w": "则有去国怀乡", "p": "zeyouquguohuaixiang", "s": "岳阳楼记·范仲淹"}, {"w": "忧谗畏讥", "p": "youchanweiji", "s": "岳阳楼记·范仲淹"}, {"w": "满目萧然", "p": "manmuxiaoran", "s": "岳阳楼记·范仲淹"}, {"w": "感极而悲者矣", "p": "ganjierbeizheyi", "s": "岳阳楼记·范仲淹"}, {"w": "至若春和景明", "p": "zhiruochunhejingming", "s": "岳阳楼记·范仲淹"}, {"w": "波澜不惊", "p": "bolanbujing", "s": "岳阳楼记·范仲淹"}, {"w": "上下天光", "p": "shangxiatianguang", "s": "岳阳楼记·范仲淹"}, {"w": "一碧万顷", "p": "yibiwanqing", "s": "岳阳楼记·范仲淹"}, {"w": "沙鸥翔集", "p": "shaouxiangji", "s": "岳阳楼记·范仲淹"}, {"w": "锦鳞游泳", "p": "jinlinyouyong", "s": "岳阳楼记·范仲淹"}, {"w": "岸芷汀兰", "p": "anzhitinglan", "s": "岳阳楼记·范仲淹"}, {"w": "郁郁青青", "p": "yuyuqingqing", "s": "岳阳楼记·范仲淹"}, {"w": "而或长烟一空", "p": "erhuozhangyanyikong", "s": "岳阳楼记·范仲淹"}, {"w": "皓月千里", "p": "haoyueqianli", "s": "岳阳楼记·范仲淹"}, {"w": "浮光跃金", "p": "fuguangyuejin", "s": "岳阳楼记·范仲淹"}, {"w": "静影沉璧", "p": "jingyingchenbi", "s": "岳阳楼记·范仲淹"}, {"w": "渔歌互答", "p": "yugehuda", "s": "岳阳楼记·范仲淹"}, {"w": "此乐何极", "p": "cileheji", "s": "岳阳楼记·范仲淹"}, {"w": "登斯楼也", "p": "dengsilouye", "s": "岳阳楼记·范仲淹"}, {"w": "则有心旷神怡", "p": "zeyouxinkuangshenyi", "s": "岳阳楼记·范仲淹"}, {"w": "宠辱偕忘", "p": "chongruxiewang", "s": "岳阳楼记·范仲淹"}, {"w": "把酒临风", "p": "bajiulinfeng", "s": "岳阳楼记·范仲淹"}, {"w": "其喜洋洋者矣", "p": "qixiyangyangzheyi", "s": "岳阳楼记·范仲淹"}, {"w": "嗟夫", "p": "jiefu", "s": "岳阳楼记·范仲淹"}, {"w": "予尝求古仁人之心", "p": "yuchangqiugurenrenzhixin", "s": "岳阳楼记·范仲淹"}, {"w": "或异二者之为", "p": "huoyierzhezhiwei", "s": "岳阳楼记·范仲淹"}, {"w": "何哉", "p": "hezai", "s": "岳阳楼记·范仲淹"}, {"w": "不以物喜", "p": "buyiwuxi", "s": "岳阳楼记·范仲淹"}, {"w": "不以己悲", "p": "buyijibei", "s": "岳阳楼记·范仲淹"}, {"w": "居庙堂之高则忧其民", "p": "jumiaotangzhigaozeyouqimin", "s": "岳阳楼记·范仲淹"}, {"w": "处江湖之远则忧其君", "p": "chujianghuzhiyuanzeyouqijun", "s": "岳阳楼记·范仲淹"}, {"w": "是进亦忧", "p": "shijinyiyou", "s": "岳阳楼记·范仲淹"}, {"w": "退亦忧", "p": "tuiyiyou", "s": "岳阳楼记·范仲淹"}, {"w": "然则何时而乐耶", "p": "ranzeheshierleye", "s": "岳阳楼记·范仲淹"}, {"w": "其必曰", "p": "qibiyue", "s": "岳阳楼记·范仲淹"}, {"w": "先天下之忧而忧", "p": "xiantianxiazhiyoueryou", "s": "岳阳楼记·范仲淹"}, {"w": "后天下之乐而乐乎", "p": "houtianxiazhileerlehu", "s": "岳阳楼记·范仲淹"}, {"w": "微斯人", "p": "weisiren", "s": "岳阳楼记·范仲淹"}, {"w": "吾谁与归", "p": "wushuiyugui", "s": "岳阳楼记·范仲淹"}, {"w": "时六年九月十五日", "p": "shiliunianjiuyueshiwuri", "s": "岳阳楼记·范仲淹"}, {"w": "环滁皆山也", "p": "huanchujieshanye", "s": "醉翁亭记·欧阳修"}, {"w": "其西南诸峰", "p": "qixinanzhufeng", "s": "醉翁亭记·欧阳修"}, {"w": "林壑尤美", "p": "linheyoumei", "s": "醉翁亭记·欧阳修"}, {"w": "望之蔚然而深秀者", "p": "wangzhiweiranershenxiuzhe", "s": "醉翁亭记·欧阳修"}, {"w": "琅琊也", "p": "langyaye", "s": "醉翁亭记·欧阳修"}, {"w": "山行六七里", "p": "shanxingliuqili", "s": "醉翁亭记·欧阳修"}, {"w": "渐闻水声潺潺", "p": "jianwenshuishengchanchan", "s": "醉翁亭记·欧阳修"}, {"w": "而泻出于两峰之间者", "p": "erxiechuyuliangfengzhijianzhe", "s": "醉翁亭记·欧阳修"}, {"w": "酿泉也", "p": "niangquanye", "s": "醉翁亭记·欧阳修"}, {"w": "峰回路转", "p": "fenghuiluzhuan", "s": "醉翁亭记·欧阳修"}, {"w": "有亭翼然临于泉上者", "p": "youtingyiranlinyuquanshangzhe", "s": "醉翁亭记·欧阳修"}, {"w": "醉翁亭也", "p": "zuiwengtingye", "s": "醉翁亭记·欧阳修"}, {"w": "作亭者谁", "p": "zuotingzheshui", "s": "醉翁亭记·欧阳修"}, {"w": "山之僧智仙也", "p": "shanzhisengzhixianye", "s": "醉翁亭记·欧阳修"}, {"w": "名之者谁", "p": "mingzhizheshui", "s": "醉翁亭记·欧阳修"}, {"w": "太守自谓也", "p": "taishouziweiye", "s": "醉翁亭记·欧阳修"}, {"w": "太守与客来饮于此", "p": "taishouyukelaiyinyuci", "s": "醉翁亭记·欧阳修"}, {"w": "饮少辄醉", "p": "yinshaozhezui", "s": "醉翁亭记·欧阳修"}, {"w": "而年又最高", "p": "ernianyouzuigao", "s": "醉翁亭记·欧阳修"}, {"w": "故自号曰醉翁也", "p": "guzihaoyuezuiwengye", "s": "醉翁亭记·欧阳修"}, {"w": "醉翁之意不在酒", "p": "zuiwengzhiyibuzaijiu", "s": "醉翁亭记·欧阳修"}, {"w": "在乎山水之间也", "p": "zaihushanshuizhijianye", "s": "醉翁亭记·欧阳修"}, {"w": "山水之乐", "p": "shanshuizhile", "s": "醉翁亭记·欧阳修"}, {"w": "得之心而寓之酒也", "p": "dezhixineryuzhijiuye", "s": "醉翁亭记·欧阳修"}, {"w": "若夫日出而林霏开", "p": "ruofurichuerlinfeikai", "s": "醉翁亭记·欧阳修"}, {"w": "云归而岩穴暝", "p": "yunguieryanxueming", "s": "醉翁亭记·欧阳修"}, {"w": "晦明变化者", "p": "huimingbianhuazhe", "s": "醉翁亭记·欧阳修"}, {"w": "山间之朝暮也", "p": "shanjianzhizhaomuye", "s": "醉翁亭记·欧阳修"}, {"w": "野芳发而幽香", "p": "yefangfaeryouxiang", "s": "醉翁亭记·欧阳修"}, {"w": "佳木秀而繁阴", "p": "jiamuxiuerfanyin", "s": "醉翁亭记·欧阳修"}, {"w": "风霜高洁", "p": "fengshuanggaojie", "s": "醉翁亭记·欧阳修"}, {"w": "水落而石出者", "p": "shuiluoershichuzhe", "s": "醉翁亭记·欧阳修"}, {"w": "山间之四时也", "p": "shanjianzhisishiye", "s": "醉翁亭记·欧阳修"}, {"w": "朝而往", "p": "chaoerwang", "s": "醉翁亭记·欧阳修"}, {"w": "暮而归", "p": "muergui", "s": "醉翁亭记·欧阳修"}, {"w": "四时之景不同", "p": "sishizhijingbutong", "s": "醉翁亭记·欧阳修"}, {"w": "而乐亦无穷也", "p": "erleyiwuqiongye", "s": "醉翁亭记·欧阳修"}, {"w": "至于负者歌于途", "p": "zhiyufuzhegeyutu", "s": "醉翁亭记·欧阳修"}, {"w": "行者休于树", "p": "xingzhexiuyushu", "s": "醉翁亭记·欧阳修"}, {"w": "前者呼", "p": "qianzhehu", "s": "醉翁亭记·欧阳修"}, {"w": "后者应", "p": "houzheying", "s": "醉翁亭记·欧阳修"}, {"w": "伛偻提携", "p": "yulvtixie", "s": "醉翁亭记·欧阳修"}, {"w": "往来而不绝者", "p": "wanglaierbujuezhe", "s": "醉翁亭记·欧阳修"}, {"w": "滁人游也", "p": "churenyouye", "s": "醉翁亭记·欧阳修"}, {"w": "临溪而渔", "p": "linxieryu", "s": "醉翁亭记·欧阳修"}, {"w": "溪深而鱼肥", "p": "xisheneryufei", "s": "醉翁亭记·欧阳修"}, {"w": "酿泉为酒", "p": "niangquanweijiu", "s": "醉翁亭记·欧阳修"}, {"w": "泉香而酒洌", "p": "quanxiangerjiulie", "s": "醉翁亭记·欧阳修"}, {"w": "山肴野蔌", "p": "shanyaoyesu", "s": "醉翁亭记·欧阳修"}, {"w": "杂然而前陈者", "p": "zaranerqianchenzhe", "s": "醉翁亭记·欧阳修"}, {"w": "太守宴也", "p": "taishouyanye", "s": "醉翁亭记·欧阳修"}, {"w": "宴酣之乐", "p": "yanhanzhile", "s": "醉翁亭记·欧阳修"}, {"w": "非丝非竹", "p": "feisifeizhu", "s": "醉翁亭记·欧阳修"}, {"w": "射者中", "p": "shezhezhong", "s": "醉翁亭记·欧阳修"}, {"w": "弈者胜", "p": "yizhesheng", "s": "醉翁亭记·欧阳修"}, {"w": "觥筹交错", "p": "gongchoujiaocuo", "s": "醉翁亭记·欧阳修"}, {"w": "起坐而喧哗者", "p": "qizuoerxuanhuazhe", "s": "醉翁亭记·欧阳修"}, {"w": "众宾欢也", "p": "zhongbinhuanye", "s": "醉翁亭记·欧阳修"}, {"w": "苍颜白发", "p": "cangyanbaifa", "s": "醉翁亭记·欧阳修"}, {"w": "颓然乎其间者", "p": "tuiranhuqijianzhe", "s": "醉翁亭记·欧阳修"}, {"w": "太守醉也", "p": "taishouzuiye", "s": "醉翁亭记·欧阳修"}, {"w": "已而夕阳在山", "p": "yierxiyangzaishan", "s": "醉翁亭记·欧阳修"}, {"w": "人影散乱", "p": "renyingsanluan", "s": "醉翁亭记·欧阳修"}, {"w": "太守归而宾客从也", "p": "taishouguierbinkecongye", "s": "醉翁亭记·欧阳修"}, {"w": "树林阴翳", "p": "shulinyinyi", "s": "醉翁亭记·欧阳修"}, {"w": "鸣声上下", "p": "mingshengshangxia", "s": "醉翁亭记·欧阳修"}, {"w": "游人去而禽鸟乐也", "p": "yourenquerqinniaoleye", "s": "醉翁亭记·欧阳修"}, {"w": "然而禽鸟知山林之乐", "p": "ranerqinniaozhishanlinzhile", "s": "醉翁亭记·欧阳修"}, {"w": "而不知人之乐", "p": "erbuzhirenzhile", "s": "醉翁亭记·欧阳修"}, {"w": "人知从太守游而乐", "p": "renzhicongtaishouyouerle", "s": "醉翁亭记·欧阳修"}, {"w": "而不知太守之乐其乐也", "p": "erbuzhitaishouzhileqileye", "s": "醉翁亭记·欧阳修"}, {"w": "醉能同其乐", "p": "zuinengtongqile", "s": "醉翁亭记·欧阳修"}, {"w": "醒能述以文者", "p": "xingnengshuyiwenzhe", "s": "醉翁亭记·欧阳修"}, {"w": "太守也", "p": "taishouye", "s": "醉翁亭记·欧阳修"}, {"w": "太守谓谁", "p": "taishouweishui", "s": "醉翁亭记·欧阳修"}, {"w": "庐陵欧阳修也", "p": "lulingouyangxiuye", "s": "醉翁亭记·欧阳修"}, {"w": "先帝创业未半而中道崩殂", "p": "xiandichuangyeweibanerzhongdaobengcu", "s": "出师表·诸葛亮"}, {"w": "今天下三分", "p": "jintianxiasanfen", "s": "出师表·诸葛亮"}, {"w": "益州疲弊", "p": "yizhoupibi", "s": "出师表·诸葛亮"}, {"w": "此诚危急存亡之秋也", "p": "cichengweijicunwangzhiqiuye", "s": "出师表·诸葛亮"}, {"w": "然侍卫之臣不懈于内", "p": "ranshiweizhichenbuxieyunei", "s": "出师表·诸葛亮"}, {"w": "忠志之士忘身于外者", "p": "zhongzhizhishiwangshenyuwaizhe", "s": "出师表·诸葛亮"}, {"w": "盖追先帝之殊遇", "p": "gaizhuixiandizhishuyu", "s": "出师表·诸葛亮"}, {"w": "欲报之于陛下也", "p": "yubaozhiyubixiaye", "s": "出师表·诸葛亮"}, {"w": "诚宜开张圣听", "p": "chengyikaizhangshengting", "s": "出师表·诸葛亮"}, {"w": "以光先帝遗德", "p": "yiguangxiandiyide", "s": "出师表·诸葛亮"}, {"w": "恢弘志士之气", "p": "huihongzhishizhiqi", "s": "出师表·诸葛亮"}, {"w": "不宜妄自菲薄", "p": "buyiwangzifeibo", "s": "出师表·诸葛亮"}, {"w": "引喻失义", "p": "yinyushiyi", "s": "出师表·诸葛亮"}, {"w": "以塞忠谏之路也", "p": "yisaizhongjianzhiluye", "s": "出师表·诸葛亮"}, {"w": "宫中府中", "p": "gongzhongfuzhong", "s": "出师表·诸葛亮"}, {"w": "俱为一体", "p": "juweiyiti", "s": "出师表·诸葛亮"}, {"w": "陟罚臧否", "p": "zhifazangpi", "s": "出师表·诸葛亮"}, {"w": "不宜异同", "p": "buyiyitong", "s": "出师表·诸葛亮"}, {"w": "若有作奸犯科及为忠善者", "p": "ruoyouzuojianfankejiweizhongshanzhe", "s": "出师表·诸葛亮"}, {"w": "宜付有司论其刑赏", "p": "yifuyousilunqixingshang", "s": "出师表·诸葛亮"}, {"w": "以昭陛下平明之理", "p": "yizhaobixiapingmingzhili", "s": "出师表·诸葛亮"}, {"w": "不宜偏私", "p": "buyipiansi", "s": "出师表·诸葛亮"}, {"w": "使内外异法也", "p": "shineiwaiyifaye", "s": "出师表·诸葛亮"}, {"w": "侍中侍郎郭攸之费祎董允等", "p": "shizhongshilangguoyouzhifeiyidongyundeng", "s": "出师表·诸葛亮"}, {"w": "此皆良实", "p": "cijieliangshi", "s": "出师表·诸葛亮"}, {"w": "志虑忠纯", "p": "zhilvzhongchun", "s": "出师表·诸葛亮"}, {"w": "是以先帝简拔以遗陛下", "p": "shiyixiandijianbayiyibixia", "s": "出师表·诸葛亮"}, {"w": "愚以为宫中之事", "p": "yuyiweigongzhongzhishi", "s": "出师表·诸葛亮"}, {"w": "事无大小", "p": "shiwudaxiao", "s": "出师表·诸葛亮"}, {"w": "悉以咨之", "p": "xiyizizhi", "s": "出师表·诸葛亮"}, {"w": "然后施行", "p": "ranhoushixing", "s": "出师表·诸葛亮"}, {"w": "必能裨补阙漏", "p": "binengbibuquelou", "s": "出师表·诸葛亮"}, {"w": "有所广益", "p": "yousuoguangyi", "s": "出师表·诸葛亮"}, {"w": "将军向宠", "p": "jiangjunxiangchong", "s": "出师表·诸葛亮"}, {"w": "性行淑均", "p": "xingxingshujun", "s": "出师表·诸葛亮"}, {"w": "晓畅军事", "p": "xiaochangjunshi", "s": "出师表·诸葛亮"}, {"w": "试用于昔日", "p": "shiyongyuxiri", "s": "出师表·诸葛亮"}, {"w": "先帝称之曰能", "p": "xiandichengzhiyueneng", "s": "出师表·诸葛亮"}, {"w": "是以众议举宠为督", "p": "shiyizhongyijuchongweidu", "s": "出师表·诸葛亮"}, {"w": "愚以为营中之事", "p": "yuyiweiyingzhongzhishi", "s": "出师表·诸葛亮"}, {"w": "悉以咨之", "p": "xiyizizhi", "s": "出师表·诸葛亮"}, {"w": "必能使行阵和睦", "p": "binengshixingzhenhemu", "s": "出师表·诸葛亮"}, {"w": "优劣得所", "p": "youliedesuo", "s": "出师表·诸葛亮"}, {"w": "亲贤臣", "p": "qinxianchen", "s": "出师表·诸葛亮"}, {"w": "远小人", "p": "yuanxiaoren", "s": "出师表·诸葛亮"}, {"w": "此先汉所以兴隆也", "p": "cixianhansuoyixinglongye", "s": "出师表·诸葛亮"}, {"w": "亲小人", "p": "qinxiaoren", "s": "出师表·诸葛亮"}, {"w": "远贤臣", "p": "yuanxianchen", "s": "出师表·诸葛亮"}, {"w": "此后汉所以倾颓也", "p": "cihouhansuoyiqingtuiye", "s": "出师表·诸葛亮"}, {"w": "先帝在时", "p": "xiandizaishi", "s": "出师表·诸葛亮"}, {"w": "每与臣论此事", "p": "meiyuchenluncishi", "s": "出师表·诸葛亮"}, {"w": "未尝不叹息痛恨于桓灵也", "p": "weichangbutanxitonghenyuhuanlingye", "s": "出师表·诸葛亮"}, {"w": "侍中尚书长史参军", "p": "shizhongshangshuzhangshicanjun", "s": "出师表·诸葛亮"}, {"w": "此悉贞良死节之臣", "p": "cixizhenliangsijiezhichen", "s": "出师表·诸葛亮"}, {"w": "愿陛下亲之信之", "p": "yuanbixiaqinzhixinzhi", "s": "出师表·诸葛亮"}, {"w": "则汉室之隆", "p": "zehanshizhilong", "s": "出师表·诸葛亮"}, {"w": "可计日而待也", "p": "kejirierdaiye", "s": "出师表·诸葛亮"}, {"w": "臣本布衣", "p": "chenbenbuyi", "s": "出师表·诸葛亮"}, {"w": "躬耕于南阳", "p": "gonggengyunanyang", "s": "出师表·诸葛亮"}, {"w": "苟全性命于乱世", "p": "gouquanxingmingyuluanshi", "s": "出师表·诸葛亮"}, {"w": "不求闻达于诸侯", "p": "buqiuwendayuzhuhou", "s": "出师表·诸葛亮"}, {"w": "先帝不以臣卑鄙", "p": "xiandibuyichenbeibi", "s": "出师表·诸葛亮"}, {"w": "猥自枉屈", "p": "weiziwangqu", "s": "出师表·诸葛亮"}, {"w": "三顾臣于草庐之中", "p": "sanguchenyucaoluzhizhong", "s": "出师表·诸葛亮"}, {"w": "咨臣以当世之事", "p": "zichenyidangshizhishi", "s": "出师表·诸葛亮"}, {"w": "由是感激", "p": "youshiganji", "s": "出师表·诸葛亮"}, {"w": "遂许先帝以驱驰", "p": "suixuxiandiyiquchi", "s": "出师表·诸葛亮"}, {"w": "后值倾覆", "p": "houzhiqingfu", "s": "出师表·诸葛亮"}, {"w": "受任于败军之际", "p": "shourenyubaijunzhiji", "s": "出师表·诸葛亮"}, {"w": "奉命于危难之间", "p": "fengmingyuweinanzhijian", "s": "出师表·诸葛亮"}, {"w": "尔来二十有一年矣", "p": "erlaiershiyouyinianyi", "s": "出师表·诸葛亮"}, {"w": "先帝知臣谨慎", "p": "xiandizhichenjinshen", "s": "出师表·诸葛亮"}, {"w": "故临崩寄臣以大事也", "p": "gulinbengjichenyidashiye", "s": "出师表·诸葛亮"}, {"w": "受命以来", "p": "shoumingyilai", "s": "出师表·诸葛亮"}, {"w": "夙夜忧叹", "p": "suyeyoutan", "s": "出师表·诸葛亮"}, {"w": "恐托付不效", "p": "kongtuofubuxiao", "s": "出师表·诸葛亮"}, {"w": "以伤先帝之明", "p": "yishangxiandizhiming", "s": "出师表·诸葛亮"}, {"w": "故五月渡泸", "p": "guwuyuedulu", "s": "出师表·诸葛亮"}, {"w": "深入不毛", "p": "shenrubumao", "s": "出师表·诸葛亮"}, {"w": "今南方已定", "p": "jinnanfangyiding", "s": "出师表·诸葛亮"}, {"w": "兵甲已足", "p": "bingjiayizu", "s": "出师表·诸葛亮"}, {"w": "当奖率三军", "p": "dangjianglvsanjun", "s": "出师表·诸葛亮"}, {"w": "北定中原", "p": "beidingzhongyuan", "s": "出师表·诸葛亮"}, {"w": "庶竭驽钝", "p": "shujienudun", "s": "出师表·诸葛亮"}, {"w": "攘除奸凶", "p": "rangchujianxiong", "s": "出师表·诸葛亮"}, {"w": "兴复汉室", "p": "xingfuhanshi", "s": "出师表·诸葛亮"}, {"w": "还于旧都", "p": "huanyujiudu", "s": "出师表·诸葛亮"}, {"w": "此臣所以报先帝", "p": "cichensuoyibaoxiandi", "s": "出师表·诸葛亮"}, {"w": "而忠陛下之职分也", "p": "erzhongbixiazhizhifenye", "s": "出师表·诸葛亮"}, {"w": "至于斟酌损益", "p": "zhiyuzhenzhuosunyi", "s": "出师表·诸葛亮"}, {"w": "进尽忠言", "p": "jinjinzhongyan", "s": "出师表·诸葛亮"}, {"w": "则攸之祎允之任也", "p": "zeyouzhiyiyunzhirenye", "s": "出师表·诸葛亮"}, {"w": "愿陛下托臣以讨贼兴复之效", "p": "yuanbixiatuochenyitaozeixingfuzhixiao", "s": "出师表·诸葛亮"}, {"w": "不效", "p": "buxiao", "s": "出师表·诸葛亮"}, {"w": "则治臣之罪", "p": "zezhichenzhizui", "s": "出师表·诸葛亮"}, {"w": "以告先帝之灵", "p": "yigaoxiandizhiling", "s": "出师表·诸葛亮"}, {"w": "若无兴德之言", "p": "ruowuxingdezhiyan", "s": "出师表·诸葛亮"}, {"w": "则责攸之祎允等之慢", "p": "zezeyouzhiyiyundengzhiman", "s": "出师表·诸葛亮"}, {"w": "以彰其咎", "p": "yizhangqijiu", "s": "出师表·诸葛亮"}, {"w": "陛下亦宜自谋", "p": "bixiayiyizimou", "s": "出师表·诸葛亮"}, {"w": "以咨诹善道", "p": "yizizoushandao", "s": "出师表·诸葛亮"}, {"w": "察纳雅言", "p": "chanayayan", "s": "出师表·诸葛亮"}, {"w": "深追先帝遗诏", "p": "shenzhuixiandiyizhao", "s": "出师表·诸葛亮"}, {"w": "臣不胜受恩感激", "p": "chenbushengshouenganji", "s": "出师表·诸葛亮"}, {"w": "今当远离", "p": "jindangyuanli", "s": "出师表·诸葛亮"}, {"w": "临表涕零", "p": "linbiaotiling", "s": "出师表·诸葛亮"}, {"w": "不知所言", "p": "buzhisuoyan", "s": "出师表·诸葛亮"}]
 };
 for (const k in BANKS) {
-  BANKS[k] = BANKS[k].trim().split(/\s+/).map(s => { const i = s.lastIndexOf(":"); return { w: s.slice(0,i), p: s.slice(i+1) }; });
+  if (typeof BANKS[k] === "string") {
+    BANKS[k] = BANKS[k].trim().split(/\s+/).map(s => { const i = s.lastIndexOf(":"); return { w: s.slice(0,i), p: s.slice(i+1) }; });
+  }
 }
 
 const ROWS26 = ["qwertyuiop","asdfghjkl","zxcvbnm"];
@@ -227,11 +263,14 @@ ROWS26.forEach((r,y)=>[...r].forEach((ch,x)=>POS[ch]={x:x+(y===1?0.4:y===2?1.1:0
 // 设置：localStorage 持久化，重启保留
 const SET_KEY = "blindkb-settings-v1";
 const settings = Object.assign(
-  { haptic:"medium", sound:true, mode:"26", bank:"daily", pinyin:true, round:0 },
+  { haptic:"medium", sound:true, mode:"26", bank:"daily", pinyin:true, round:0, showLetters:false },
   (()=>{ try{ return JSON.parse(localStorage.getItem(SET_KEY)||"{}"); }catch(e){ return {}; } })()
 );
 function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(settings)); }catch(e){} }
 
+if(settings.bank==="campus") settings.bank="idiom";
+if(settings.bank==="long") settings.bank="article";
+if(!BANKS[settings.bank]) settings.bank="daily";
 let mode = settings.mode, bank = settings.bank;
 let bag = [], cur = null, idx = 0;
 let presses=0, correct=0, near=0, bad=0, words=0, streak=0, bestStreak=0;
@@ -280,8 +319,17 @@ function nextWord(){
   cur = bag.pop(); idx = 0; render();
 }
 function render(){
-  $("word").textContent = cur ? cur.w : "准备";
+  const w = cur ? cur.w : "准备";
+  $("word").textContent = w;
+  $("source").textContent = cur && cur.s ? "《" + cur.s.split("·")[0] + "》" + (cur.s.split("·")[1] ? " · " + cur.s.split("·")[1] : "") : "";
+  const wl = w.length;
+  const wEl = $("word");
+  wEl.style.fontSize = (wl<=4?52:wl<=6?44:wl<=8?36:wl<=10?31:wl<=12?27:24) + "px";
+  wEl.style.letterSpacing = (wl<=4?6:wl<=8?4:2) + "px";
   const p = cur ? cur.p : "";
+  const pEl = $("pinyin");
+  pEl.style.fontSize = (p.length<=16?24:p.length<=24?20:p.length<=34?17:15) + "px";
+  pEl.style.letterSpacing = (p.length<=16?5:p.length<=24?3:2) + "px";
   $("pinyin").innerHTML = [...p].map((ch,i)=>
     `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${settings.pinyin ? ch : "•"}</span>`).join("");
   $("stWords").textContent = settings.round > 0 ? words + "/" + settings.round : words;
@@ -303,7 +351,7 @@ function buildKeyboard(){
     ROWS26.forEach((r,ri)=>{
       const row=document.createElement("div"); row.className="row";
       if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
-      [...r].forEach(ch=> row.appendChild(mkKey("", ch, false, ch==="f"||ch==="j")));
+      [...r].forEach(ch=> row.appendChild(mkKey(settings.showLetters ? ch.toUpperCase() : "", ch, false, ch==="f"||ch==="j")));
       if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
       kb.appendChild(row);
     });
@@ -314,7 +362,7 @@ function buildKeyboard(){
       r.forEach(v=>{
         if(v===""){ const s=document.createElement("div"); s.style.flex="1"; row.appendChild(s); }
         else if(v==="DEL") row.appendChild(mkKey("⌫","DEL"));
-        else row.appendChild(mkKey(String(v), String(v)));
+        else row.appendChild(mkKey(String(v) + (settings.showLetters && GROUPS9[v] ? '<span class="letters">' + GROUPS9[v].toUpperCase() + "</span>" : ""), String(v)));
       });
       kb.appendChild(row);
     });
@@ -348,12 +396,17 @@ function press(val, btn){
   bumpStats(hit, false);
   if(hit){
     correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+    if(appMode==="race" && !race.over){
+      race.you = Math.min(100, race.you + 100/RACE_LETTERS);
+      updateRace();
+      if(race.you >= 100){ finishRace(true); }
+    }
     flash(btn,"ok"); idx++;
     if(idx>=cur.p.length){
       haptic("medium"); sound("word");
       words++; bumpStats(false, true); hint("✓ "+cur.w+" 完成，下一词","");
       render();
-      if(settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
+      if(appMode!=="race" && settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
       else setTimeout(nextWord, 260);
       return;
     } else { haptic("light"); sound("ok"); hint(""); }
@@ -368,10 +421,37 @@ function press(val, btn){
 }
 
 let settled = false;
+let appMode = "practice";
+const RACE_LETTERS = 60;          // 打对 60 个字母到终点
+const CPU_LPS = 2.2;              // 电脑平均速度：2.2 字母/秒（带随机波动）
+let race = { you:0, cpu:0, timer:null, start:0, over:false, win:false };
+function updateRace(){
+  $("racerYou").style.left = (4 + race.you * 0.92) + "%";
+  $("racerCpu").style.left = (4 + race.cpu * 0.92) + "%";
+}
+function startRace(){
+  clearInterval(race.timer);
+  race = { you:0, cpu:0, timer:null, start:Date.now(), over:false, win:false };
+  updateRace();
+  race.timer = setInterval(()=>{
+    if(race.over) return;
+    race.cpu += CPU_LPS * (0.65 + Math.random()*0.7) * 0.2 / RACE_LETTERS * 100;
+    if(race.cpu >= 100){ race.cpu = 100; updateRace(); finishRace(false); return; }
+    updateRace();
+  }, 200);
+}
+function finishRace(win){
+  if(race.over) return;
+  race.over = true; race.win = win;
+  clearInterval(race.timer);
+  updateRace();
+  setTimeout(settle, 450);
+}
 function reset(){
   settled = false;
   bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
-  hint("键盘上没有字母，靠肌肉记忆打拼音","");
+  hint(appMode==="race" ? "打对字母就前进，先到终点赢！" : "键盘上没有字母，靠肌肉记忆打拼音","");
+  if(appMode==="race") startRace(); else { clearInterval(race.timer); }
   nextWord();
 }
 function seg(id, attr, fn){
@@ -381,10 +461,16 @@ function seg(id, attr, fn){
     fn(b.dataset[attr]);
   });
 }
+seg("appModeSeg","app",v=>{
+  appMode=v;
+  $("raceTrack").classList.toggle("on", v==="race");
+  $("btnSettle").textContent = v==="race" ? "结束比赛" : "结算成绩";
+  reset();
+});
 seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); reset(); });
 seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); reset(); });
 $("btnSkip").addEventListener("click", ()=>{ streak=0; nextWord(); render(); });
-$("btnSettle").addEventListener("click", settle);
+$("btnSettle").addEventListener("click", ()=>{ if(appMode==="race") finishRace(false); else settle(); });
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
 
 // 累计统计（跨局）：总按键/按对/完成词/局数
@@ -405,7 +491,11 @@ function settle(){
   if(settled) return; settled = true;
   try{ const s=loadStats(); s.games++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){}
   const acc = presses ? Math.round(correct/presses*100) : 0;
-  const stars = acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
+  const isRace = appMode==="race";
+  const raceSecs = isRace ? Math.max(1, Math.round((Date.now()-race.start)/1000)) : 0;
+  const stars = isRace ? (race.win ? 3 : 0)
+    : acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
+  $("rTitle").textContent = isRace ? (race.win ? "🏆 你赢了！" : "惜败，再来一局") : "本局成绩";
   $("rStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
   $("rAcc").textContent = acc+"%";
   $("rWords").textContent = words;
@@ -429,7 +519,7 @@ function settle(){
     });
   }
   try{
-    const key="blindkb-best-"+mode+"-"+bank;
+    const key="blindkb-best-"+mode+"-"+bank+(isRace?"-race":"");
     const prev=JSON.parse(localStorage.getItem(key)||"null");
     if(!prev || acc>prev.acc || (acc===prev.acc && words>prev.words)){
       localStorage.setItem(key, JSON.stringify({acc,words,streak:bestStreak}));
@@ -438,8 +528,9 @@ function settle(){
       $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
     }
   }catch(e){ $("rBest").textContent=""; }
-  haptic(stars>0 ? "success" : "light");
-  if(stars>0) sound("win");
+  if(isRace && raceSecs) $("rBest").textContent += " · 用时 " + raceSecs + " 秒";
+  haptic(isRace ? (race.win ? "success" : "warning") : (stars>0 ? "success" : "light"));
+  if(isRace ? race.win : stars>0) sound("win"); else if(isRace) sound("bad");
   $("overlay").classList.add("show");
 }
 
@@ -448,6 +539,7 @@ function syncSeg(id, val){
   [...$(id).children].forEach(b=>b.classList.toggle("on", b.dataset.v===String(val)));
 }
 function syncMainSegs(){
+  $("btnLetters").classList.toggle("on", !!settings.showLetters);
   [...$("modeSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
   [...$("bankSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.bank===bank));
 }
@@ -458,11 +550,13 @@ function refreshSettingsUI(){
   syncSeg("setRound", settings.round);
   $("setSound").classList.toggle("on", !!settings.sound);
   $("setPinyin").classList.toggle("on", !!settings.pinyin);
+  $("setLetters").classList.toggle("on", !!settings.showLetters);
+  $("btnLetters").classList.toggle("on", !!settings.showLetters);
   renderStatList();
 }
 function renderStatList(){
   const s = loadStats();
-  const bankName = {daily:"日常高频", campus:"校园职场", long:"长词地狱"};
+  const bankName = {daily:"日常高频", idiom:"成语", article:"文章"};
   let lines = [];
   if(s.presses || s.words || s.games){
     const acc = s.presses ? Math.round(s.correct/s.presses*100) : 0;
@@ -490,6 +584,12 @@ $("setSound").addEventListener("click", ()=>{
   settings.sound=!settings.sound; saveSettings(); refreshSettingsUI();
   if(settings.sound) sound("ok");
 });
+function toggleLetters(){
+  settings.showLetters=!settings.showLetters; saveSettings();
+  buildKeyboard(); refreshSettingsUI();
+}
+$("setLetters").addEventListener("click", toggleLetters);
+$("btnLetters").addEventListener("click", toggleLetters);
 $("setPinyin").addEventListener("click", ()=>{
   settings.pinyin=!settings.pinyin; saveSettings(); refreshSettingsUI(); render();
 });
