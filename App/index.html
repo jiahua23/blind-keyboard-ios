@@ -74,6 +74,30 @@
   .card button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
     background:linear-gradient(180deg,#60a5fa,#2563eb)}
   .best{font-size:12px;opacity:.8;margin-top:8px}
+  .gear{flex:none;width:40px;height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;margin-left:10px}
+  .gear:active{background:rgba(255,255,255,.3)}
+  .card.set{text-align:left}
+  .card.set h2{text-align:center}
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;
+    border-bottom:1px solid rgba(255,255,255,.14)}
+  .setrow:last-of-type{border-bottom:0}
+  .setrow .lab{font-size:15px;font-weight:600}
+  .setrow .desc{font-size:11px;opacity:.7;margin-top:2px}
+  .miniseg{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.18);flex:none}
+  .miniseg button{border:0;background:transparent;color:#fff;font-size:12px;font-weight:600;
+    padding:6px 9px;border-radius:9px;width:auto;margin:0}
+  .miniseg button.on{background:rgba(255,255,255,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+  .switch{flex:none;width:52px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,.14);position:relative;padding:0;margin:0;transition:background .15s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:left .15s}
+  .switch.on{background:linear-gradient(180deg,#4ade80,#16a34a)}
+  .switch.on::after{left:23px}
+  .statlist{font-size:13px;line-height:1.9;opacity:.92}
+  .card button.danger{background:linear-gradient(180deg,#f87171,#dc2626)}
+  .card button.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
@@ -84,6 +108,9 @@
     <div><b id="stAcc">—</b><span>准度</span></div>
     <div><b id="stStreak">0</b><span>连对</span></div>
   </div>
+  <button class="gear" id="btnSettings" aria-label="设置">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
 </header>
 
 <div class="controls">
@@ -132,6 +159,51 @@
   </div>
 </div>
 
+<div class="overlay" id="settingsOverlay" style="z-index:10">
+  <div class="card glass set">
+    <h2>设置</h2>
+    <div class="setrow">
+      <div><div class="lab">震动强度</div><div class="desc">按键触觉反馈</div></div>
+      <div class="miniseg" id="setHaptic">
+        <button data-v="off">关</button><button data-v="weak">弱</button><button data-v="medium">中</button><button data-v="strong">强</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">按键音效</div><div class="desc">按键 / 对错提示音</div></div>
+      <button class="switch" id="setSound" aria-label="按键音效"></button>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">默认键盘</div><div class="desc">打开 App 时的键盘模式</div></div>
+      <div class="miniseg" id="setMode">
+        <button data-v="26">26 键</button><button data-v="9">9 键</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">默认词库</div><div class="desc">打开 App 时的词库档位</div></div>
+      <div class="miniseg" id="setBank">
+        <button data-v="daily">日常</button><button data-v="campus">校园</button><button data-v="long">长词</button>
+      </div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">拼音提示</div><div class="desc">关掉后只显示进度点，更难</div></div>
+      <button class="switch" id="setPinyin" aria-label="拼音提示"></button>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">每局词数</div><div class="desc">打满自动结算，或无尽</div></div>
+      <div class="miniseg" id="setRound">
+        <button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">无尽</button>
+      </div>
+    </div>
+    <div class="setrow" style="display:block">
+      <div class="lab" style="margin-bottom:4px">历史记录</div>
+      <div class="statlist" id="statList">暂无记录</div>
+    </div>
+    <button class="danger" id="btnClear">清除全部记录</button>
+    <button class="ghost" id="btnCloseSettings">完成</button>
+    <div class="best" style="text-align:center">盲打键盘 v1.2 · 设置自动保存</div>
+  </div>
+</div>
+
 <script>
 "use strict";
 const BANKS = {
@@ -148,18 +220,53 @@ const GROUPS9 = {2:"abc",3:"def",4:"ghi",5:"jkl",6:"mno",7:"pqrs",8:"tuv",9:"wxy
 const POS = {};
 ROWS26.forEach((r,y)=>[...r].forEach((ch,x)=>POS[ch]={x:x+(y===1?0.4:y===2?1.1:0),y}));
 
-let mode = "26", bank = "daily";
+// 设置：localStorage 持久化，重启保留
+const SET_KEY = "blindkb-settings-v1";
+const settings = Object.assign(
+  { haptic:"medium", sound:true, mode:"26", bank:"daily", pinyin:true, round:0 },
+  (()=>{ try{ return JSON.parse(localStorage.getItem(SET_KEY)||"{}"); }catch(e){ return {}; } })()
+);
+function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(settings)); }catch(e){} }
+
+let mode = settings.mode, bank = settings.bank;
 let bag = [], cur = null, idx = 0;
 let presses=0, correct=0, near=0, bad=0, words=0, streak=0, bestStreak=0;
 
 const $ = id => document.getElementById(id);
 const kb = $("kb");
 
-// 原生触觉桥（iOS 壳注入）；浏览器环境没有该桥时静默跳过
+// 原生触觉桥（iOS 壳注入）；浏览器环境没有该桥时静默跳过。
+// 把强度档位一起传给原生层：off 不发，weak/medium/strong 由 Swift 选发生器强度。
 function haptic(kind){
+  if(settings.haptic === "off") return;
   try{
     const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.haptic;
-    if(h) h.postMessage(kind);
+    if(h) h.postMessage({kind:kind, level:settings.haptic});
+  }catch(e){}
+}
+
+// 按键音效：WebAudio 合成，无音频文件；首次按键时创建 AudioContext
+let audioCtx = null;
+function tone(freq, dur, delay, vol){
+  const t = audioCtx.currentTime + (delay||0);
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol||0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function sound(kind){
+  if(!settings.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(kind==="key") tone(660, .06, 0, .06);
+    else if(kind==="ok") tone(880, .08, 0, .10);
+    else if(kind==="near") tone(440, .10, 0, .10);
+    else if(kind==="bad") tone(196, .16, 0, .12);
+    else if(kind==="word"){ tone(784,.09,0,.10); tone(1047,.12,.07,.10); }
+    else if(kind==="win"){ tone(659,.12,0,.11); tone(784,.12,.10,.11); tone(1047,.20,.20,.12); }
   }catch(e){}
 }
 
@@ -172,8 +279,8 @@ function render(){
   $("word").textContent = cur ? cur.w : "准备";
   const p = cur ? cur.p : "";
   $("pinyin").innerHTML = [...p].map((ch,i)=>
-    `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${ch}</span>`).join("");
-  $("stWords").textContent = words;
+    `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${settings.pinyin ? ch : "•"}</span>`).join("");
+  $("stWords").textContent = settings.round > 0 ? words + "/" + settings.round : words;
   $("stAcc").textContent = presses ? Math.round(correct/presses*100)+"%" : "—";
   $("stStreak").textContent = streak;
 }
@@ -216,7 +323,7 @@ function flash(btn, cls){
 }
 function press(val, btn){
   if(!cur) return;
-  if(val==="DEL"){ haptic("light"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
+  if(val==="DEL"){ haptic("light"); sound("key"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
   const target = cur.p[idx];
   presses++;
   let hit=false, isNear=false;
@@ -234,25 +341,31 @@ function press(val, btn){
       isNear = Math.abs(Number(val)-Number(tg))===1;
     }
   }
+  bumpStats(hit, false);
   if(hit){
     correct++; streak++; bestStreak=Math.max(bestStreak,streak);
     flash(btn,"ok"); idx++;
     if(idx>=cur.p.length){
-      haptic("medium");
-      words++; hint("✓ "+cur.w+" 完成，下一词","");
-      render(); setTimeout(nextWord, 260); return;
-    } else { haptic("light"); hint(""); }
+      haptic("medium"); sound("word");
+      words++; bumpStats(false, true); hint("✓ "+cur.w+" 完成，下一词","");
+      render();
+      if(settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
+      else setTimeout(nextWord, 260);
+      return;
+    } else { haptic("light"); sound("ok"); hint(""); }
   } else if(isNear){
-    haptic("medium");
+    haptic("medium"); sound("near");
     near++; streak=0; flash(btn,"near"); hint("偏了一位，再想想位置","near");
   } else {
-    haptic("warning");
+    haptic("warning"); sound("bad");
     bad++; streak=0; flash(btn,"bad"); hint("不对，换个位置试试","bad");
   }
   render();
 }
 
+let settled = false;
 function reset(){
+  settled = false;
   bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
   hint("键盘上没有字母，靠肌肉记忆打拼音","");
   nextWord();
@@ -264,13 +377,29 @@ function seg(id, attr, fn){
     fn(b.dataset[attr]);
   });
 }
-seg("modeSeg","mode",v=>{ mode=v; buildKeyboard(); reset(); });
-seg("bankSeg","bank",v=>{ bank=v; reset(); });
+seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); reset(); });
+seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); reset(); });
 $("btnSkip").addEventListener("click", ()=>{ streak=0; nextWord(); render(); });
 $("btnSettle").addEventListener("click", settle);
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
 
+// 累计统计（跨局）：总按键/按对/完成词/局数
+const STATS_KEY = "blindkb-stats-v1";
+function loadStats(){
+  try{ return Object.assign({presses:0,correct:0,words:0,games:0},
+    JSON.parse(localStorage.getItem(STATS_KEY)||"{}")); }catch(e){ return {presses:0,correct:0,words:0,games:0}; }
+}
+function bumpStats(hit, wordDone){
+  try{
+    const s = loadStats();
+    if(wordDone) s.words++; else { s.presses++; if(hit) s.correct++; }
+    localStorage.setItem(STATS_KEY, JSON.stringify(s));
+  }catch(e){}
+}
+
 function settle(){
+  if(settled) return; settled = true;
+  try{ const s=loadStats(); s.games++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){}
   const acc = presses ? Math.round(correct/presses*100) : 0;
   const stars = acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
   $("rStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
@@ -306,8 +435,89 @@ function settle(){
     }
   }catch(e){ $("rBest").textContent=""; }
   haptic(stars>0 ? "success" : "light");
+  if(stars>0) sound("win");
   $("overlay").classList.add("show");
 }
+
+// ---- 设置页 ----
+function syncSeg(id, val){
+  [...$(id).children].forEach(b=>b.classList.toggle("on", b.dataset.v===String(val)));
+}
+function syncMainSegs(){
+  [...$("modeSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
+  [...$("bankSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.bank===bank));
+}
+function refreshSettingsUI(){
+  syncSeg("setHaptic", settings.haptic);
+  syncSeg("setMode", settings.mode);
+  syncSeg("setBank", settings.bank);
+  syncSeg("setRound", settings.round);
+  $("setSound").classList.toggle("on", !!settings.sound);
+  $("setPinyin").classList.toggle("on", !!settings.pinyin);
+  renderStatList();
+}
+function renderStatList(){
+  const s = loadStats();
+  const bankName = {daily:"日常高频", campus:"校园职场", long:"长词地狱"};
+  let lines = [];
+  if(s.presses || s.words || s.games){
+    const acc = s.presses ? Math.round(s.correct/s.presses*100) : 0;
+    lines.push("累计 "+s.games+" 局 · 完成 "+s.words+" 词 · 总准度 "+acc+"%");
+  }
+  ["26","9"].forEach(m=>Object.keys(bankName).forEach(b=>{
+    try{
+      const r = JSON.parse(localStorage.getItem("blindkb-best-"+m+"-"+b)||"null");
+      if(r) lines.push((m==="26"?"26键":"9键")+" · "+bankName[b]+"：最佳 "+r.acc+"% · "+r.words+" 词 · 连对 "+r.streak);
+    }catch(e){}
+  }));
+  $("statList").innerHTML = lines.length ? lines.join("<br>") : "暂无记录，打完一局结算后会出现";
+}
+function miniSeg(id, fn){
+  $(id).addEventListener("click", e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    fn(b.dataset.v); saveSettings(); refreshSettingsUI();
+  });
+}
+miniSeg("setHaptic", v=>{ settings.haptic=v; if(v!=="off") haptic("medium"); });
+miniSeg("setMode", v=>{ settings.mode=v; mode=v; buildKeyboard(); syncMainSegs(); reset(); });
+miniSeg("setBank", v=>{ settings.bank=v; bank=v; syncMainSegs(); reset(); });
+miniSeg("setRound", v=>{ settings.round=Number(v); render(); });
+$("setSound").addEventListener("click", ()=>{
+  settings.sound=!settings.sound; saveSettings(); refreshSettingsUI();
+  if(settings.sound) sound("ok");
+});
+$("setPinyin").addEventListener("click", ()=>{
+  settings.pinyin=!settings.pinyin; saveSettings(); refreshSettingsUI(); render();
+});
+let clearArmed = false, clearTimer = null;
+$("btnClear").addEventListener("click", ()=>{
+  if(!clearArmed){
+    clearArmed = true; $("btnClear").textContent = "再点一次确认清除";
+    clearTimer = setTimeout(()=>{ clearArmed=false; $("btnClear").textContent="清除全部记录"; }, 3000);
+    return;
+  }
+  clearTimeout(clearTimer); clearArmed = false;
+  try{
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && (k.startsWith("blindkb-best-") || k===STATS_KEY)) keys.push(k);
+    }
+    keys.forEach(k=>localStorage.removeItem(k));
+  }catch(e){}
+  $("btnClear").textContent = "已清除";
+  setTimeout(()=>$("btnClear").textContent="清除全部记录", 1500);
+  renderStatList();
+});
+$("btnSettings").addEventListener("click", ()=>{
+  refreshSettingsUI(); $("settingsOverlay").classList.add("show");
+});
+$("btnCloseSettings").addEventListener("click", ()=>{
+  $("settingsOverlay").classList.remove("show");
+});
+$("settingsOverlay").addEventListener("click", e=>{
+  if(e.target===$("settingsOverlay")) $("settingsOverlay").classList.remove("show");
+});
 
 document.addEventListener("keydown", e=>{
   const k=e.key.toLowerCase();
@@ -319,6 +529,7 @@ document.addEventListener("keydown", e=>{
 document.addEventListener("gesturestart", e=>e.preventDefault());
 document.addEventListener("dblclick", e=>e.preventDefault());
 
+syncMainSegs();
 buildKeyboard();
 reset();
 </script>
