@@ -121,6 +121,17 @@
   .timer{display:none;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px}
   .timer.on{display:block}
   .timer.low{color:#f87171}
+  .countdown{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+    pointer-events:none;z-index:8;
+    background:radial-gradient(240px 240px at 50% 52%, rgba(8,12,28,.55), transparent 70%)}
+  html.light .countdown{background:radial-gradient(240px 240px at 50% 52%, rgba(255,255,255,.72), transparent 70%)}
+  .countdown.on{display:flex}
+  .countdown .num{font-size:150px;font-weight:800;line-height:1;color:#fff;
+    text-shadow:0 10px 44px rgba(34,211,238,.65),0 4px 18px rgba(0,0,0,.5);
+    animation:countpop .92s ease-out both}
+  @keyframes countpop{0%{transform:scale(1.45);opacity:0}18%{transform:scale(1);opacity:1}
+    78%{transform:scale(.96);opacity:1}100%{transform:scale(.9);opacity:.25}}
+  html.light .countdown .num{color:#0f1c33;text-shadow:0 10px 40px rgba(2,132,199,.45),0 3px 14px rgba(255,255,255,.8)}
   .timer .timerhint{font-size:12px;font-weight:600;letter-spacing:1px;opacity:.75;vertical-align:middle;margin-left:4px}
   .word .done{color:#4ade80}
   .word .cur{border-bottom:4px solid #fbbf24}
@@ -245,6 +256,7 @@
 
 <div class="candbar glass" id="candBar"><div class="candinput" id="candInput">按数字键打拼音，选字上屏</div><div class="candrow" id="candRow"></div></div>
 <div class="kb glass" id="kb"></div>
+<div class="countdown" id="countdown" aria-live="polite"><div class="num" id="countNum">3</div></div>
 
 <div class="overlay" id="overlay">
   <div class="card glass">
@@ -275,6 +287,10 @@
       <div class="miniseg" id="setPlay">
         <button data-v="practice">练习</button><button data-v="daily">每日</button><button data-v="timed">限时</button>
       </div>
+    </div>
+    <div class="setrow">
+      <div><div class="lab">3 秒倒计时</div><div class="desc">限时模式开始前 3-2-1，关掉则按首键开始</div></div>
+      <button class="switch" id="setCountdown" aria-label="3 秒倒计时"></button>
     </div>
     <div class="setrow">
       <div><div class="lab">外观</div><div class="desc">跟随系统 / 白天 / 黑夜</div></div>
@@ -324,7 +340,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.9 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.9.1 · 设置自动保存</div>
   </div>
 </div>
 
@@ -405,6 +421,7 @@ function heatTop(h, n){
 let playMode="practice";
 let dailyQueue=[], dailyPos=0;
 let timedTimer=null, timedEnd=0, timedStarted=false, timedStartAt=0;
+let countdownTimer=null, countingDown=false;
 let t9input="", curSyls=[];
 const DAILY_KEY="blindkb-daily-v1", TIMED_KEY="blindkb-timed-best";
 function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -436,7 +453,7 @@ function buildDailyQueue(){
 // 设置：localStorage 持久化，重启保留
 const SET_KEY = "blindkb-settings-v1";
 const settings = Object.assign(
-  { haptic:"medium", sound:true, mode:"26", bank:"daily", pinyin:true, round:0, showLetters:false, appearance:"system" },
+  { haptic:"medium", sound:true, mode:"26", bank:"daily", pinyin:true, round:0, showLetters:false, appearance:"system", countdown:true },
   (()=>{ try{ return JSON.parse(localStorage.getItem(SET_KEY)||"{}"); }catch(e){ return {}; } })()
 );
 function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(settings)); }catch(e){} }
@@ -497,6 +514,8 @@ function sound(kind){
     else if(kind==="near") tone(440, .10, 0, .10);
     else if(kind==="bad") tone(196, .16, 0, .12);
     else if(kind==="word"){ tone(784,.09,0,.10); tone(1047,.12,.07,.10); }
+    else if(kind==="count") tone(520, .12, 0, .11);
+    else if(kind==="go"){ tone(880,.14,0,.12); tone(1319,.20,.09,.12); }
     else if(kind==="win"){ tone(659,.12,0,.11); tone(784,.12,.10,.11); tone(1047,.20,.20,.12); }
   }catch(e){}
 }
@@ -592,6 +611,7 @@ function wordDone(){
 }
 function press(val, btn){
   if(!cur) return;
+  if(countingDown){ closeAdjustPanel(); return; }
   onKeyboardInput();
   if(mode==="t9"){ pressT9(val, btn); return; }
   if(val==="DEL"){ haptic("light"); sound("key"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
@@ -664,6 +684,7 @@ function renderCand(){
 }
 function selectT9(ch){
   if(!cur) return;
+  if(countingDown){ closeAdjustPanel(); return; }
   onKeyboardInput();
   const target=[...cur.w][idx];
   presses++;
@@ -695,18 +716,54 @@ function pressT9(val, btn){
 }
 
 let settled = false;
+function cancelCountdown(){
+  if(countdownTimer) clearInterval(countdownTimer);
+  countdownTimer=null; countingDown=false;
+  $("countdown").classList.remove("on");
+}
 function stopTimed(){
+  cancelCountdown();
   if(timedTimer) clearInterval(timedTimer);
   timedTimer=null; timedStarted=false;
   $("timer").classList.remove("on","low");
 }
-// 限时待命：停在 60 不走，按下第一个键才开始倒计时
+// 限时待命：倒计时开关关时停在 60，按下第一个键才开始
 function showTimedStandby(){
+  cancelCountdown();
   if(timedTimer) clearInterval(timedTimer);
   timedTimer=null; timedStarted=false; timedEnd=0; timedStartAt=0;
   const el=$("timer");
   el.classList.add("on"); el.classList.remove("low");
   el.innerHTML='60<span class="timerhint">按任意键开始</span>';
+}
+// 3 秒倒计时：进入限时模式先 3-2-1，期间输入不计分，数完正式计时
+function startCountdown(){
+  cancelCountdown();
+  closeAdjustPanel();
+  if(timedTimer) clearInterval(timedTimer);
+  timedTimer=null; timedStarted=false; timedEnd=0; timedStartAt=0;
+  countingDown=true;
+  const el=$("timer");
+  el.classList.add("on"); el.classList.remove("low");
+  el.innerHTML='60<span class="timerhint">准备</span>';
+  hint("准备，倒计时结束开始打！","");
+  const box=$("countdown"), num=$("countNum");
+  box.classList.add("on");
+  let n=3;
+  const show=()=>{
+    num.textContent=n;
+    num.style.animation="none"; void num.offsetWidth; num.style.animation="";
+    haptic("medium"); sound("count");
+  };
+  show();
+  countdownTimer=setInterval(()=>{
+    n--;
+    if(n>0){ show(); return; }
+    cancelCountdown();
+    if(playMode!=="timed" || settled) return;
+    haptic("success"); sound("go");
+    startTimed();
+  },1000);
 }
 function startTimed(){
   if(timedTimer) clearInterval(timedTimer);
@@ -723,7 +780,7 @@ function startTimed(){
 // 键盘输入入口：调整面板自动收起；限时模式首键启动倒计时
 function onKeyboardInput(){
   closeAdjustPanel();
-  if(playMode==="timed" && !timedStarted && !settled) startTimed();
+  if(playMode==="timed" && !timedStarted && !countingDown && !settled) startTimed();
 }
 function reset(){
   settled = false;
@@ -732,10 +789,10 @@ function reset(){
   stopTimed();
   if(playMode==="daily"){ dailyQueue=buildDailyQueue(); dailyPos=0; }
   hint(playMode==="daily" ? "每日一练：今天固定 10 题，打完打卡"
-     : playMode==="timed" ? "限时 60 秒 · 按任意键开始计时"
+     : playMode==="timed" ? (settings.countdown ? "限时 60 秒 · 倒计时后开始" : "限时 60 秒 · 按任意键开始计时")
      : "键盘上没有字母，靠肌肉记忆打拼音","");
   nextWord();
-  if(playMode==="timed") showTimedStandby();
+  if(playMode==="timed"){ if(settings.countdown) startCountdown(); else showTimedStandby(); }
 }
 function seg(id, attr, fn){
   $(id).addEventListener("click", e=>{
@@ -747,7 +804,7 @@ function seg(id, attr, fn){
 seg("playSeg","play",v=>{ playMode=v; syncMainSegs(); reset(); });
 seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); syncMainSegs(); reset(); });
 seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); syncMainSegs(); reset(); });
-$("btnSkip").addEventListener("click", ()=>{ streak=0; t9input=""; nextWord(); });
+$("btnSkip").addEventListener("click", ()=>{ if(countingDown) return; streak=0; t9input=""; nextWord(); });
 $("btnSettle").addEventListener("click", settle);
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
 
@@ -1136,6 +1193,12 @@ function closeAdjustPanel(){
 $("btnAdjust").addEventListener("click", ()=>{
   setAdjustOpen(!$("adjustPanel").classList.contains("open"));
 });
+// 点面板外空白区域自动收起（键盘输入收起在 onKeyboardInput 里）
+document.addEventListener("pointerdown", e=>{
+  if(!$("adjustPanel").classList.contains("open")) return;
+  if(e.target.closest("#adjustPanel") || e.target.closest("#btnAdjust")) return;
+  closeAdjustPanel();
+});
 function refreshSettingsUI(){
   syncSeg("setPlay", playMode);
   syncSeg("setAppearance", settings.appearance);
@@ -1144,6 +1207,7 @@ function refreshSettingsUI(){
   syncSeg("setBank", settings.bank);
   syncSeg("setRound", settings.round);
   $("setSound").classList.toggle("on", !!settings.sound);
+  $("setCountdown").classList.toggle("on", !!settings.countdown);
   $("setPinyin").classList.toggle("on", !!settings.pinyin);
   $("setLetters").classList.toggle("on", !!settings.showLetters);
   $("btnLetters").classList.toggle("on", !!settings.showLetters);
@@ -1183,6 +1247,14 @@ miniSeg("setHaptic", v=>{ settings.haptic=v; if(v!=="off") haptic("medium"); });
 miniSeg("setMode", v=>{ settings.mode=v; mode=v; buildKeyboard(); syncMainSegs(); reset(); });
 miniSeg("setBank", v=>{ settings.bank=v; bank=v; syncMainSegs(); reset(); });
 miniSeg("setRound", v=>{ settings.round=Number(v); render(); });
+$("setCountdown").addEventListener("click", ()=>{
+  settings.countdown=!settings.countdown; saveSettings(); refreshSettingsUI();
+  if(settings.countdown) sound("count");
+  // 正在限时待命/倒计时中切换，立即按新设置走
+  if(playMode==="timed" && !timedStarted && !settled){
+    if(settings.countdown) startCountdown(); else showTimedStandby();
+  }
+});
 $("setSound").addEventListener("click", ()=>{
   settings.sound=!settings.sound; saveSettings(); refreshSettingsUI();
   if(settings.sound) sound("ok");
