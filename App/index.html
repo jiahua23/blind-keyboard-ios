@@ -120,6 +120,7 @@
   .timer{display:none;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px}
   .timer.on{display:block}
   .timer.low{color:#f87171}
+  .timer .timerhint{font-size:12px;font-weight:600;letter-spacing:1px;opacity:.75;vertical-align:middle;margin-left:4px}
   .word .done{color:#4ade80}
   .word .cur{border-bottom:4px solid #fbbf24}
   .word .todo{color:rgba(255,255,255,.55)}
@@ -341,7 +342,7 @@ function heatTop(h, n){
 // ---- 玩法状态：练习 / 每日一练 / 限时 ----
 let playMode="practice";
 let dailyQueue=[], dailyPos=0;
-let timedTimer=null, timedEnd=0;
+let timedTimer=null, timedEnd=0, timedStarted=false, timedStartAt=0;
 let t9input="", curSyls=[];
 const DAILY_KEY="blindkb-daily-v1", TIMED_KEY="blindkb-timed-best";
 function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -516,6 +517,7 @@ function wordDone(){
 }
 function press(val, btn){
   if(!cur) return;
+  onKeyboardInput();
   if(mode==="t9"){ pressT9(val, btn); return; }
   if(val==="DEL"){ haptic("light"); sound("key"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
   const target = cur.p[idx];
@@ -587,6 +589,7 @@ function renderCand(){
 }
 function selectT9(ch){
   if(!cur) return;
+  onKeyboardInput();
   const target=[...cur.w][idx];
   presses++;
   if(ch===target){
@@ -619,19 +622,33 @@ function pressT9(val, btn){
 let settled = false;
 function stopTimed(){
   if(timedTimer) clearInterval(timedTimer);
-  timedTimer=null;
+  timedTimer=null; timedStarted=false;
   $("timer").classList.remove("on","low");
 }
+// 限时待命：停在 60 不走，按下第一个键才开始倒计时
+function showTimedStandby(){
+  if(timedTimer) clearInterval(timedTimer);
+  timedTimer=null; timedStarted=false; timedEnd=0; timedStartAt=0;
+  const el=$("timer");
+  el.classList.add("on"); el.classList.remove("low");
+  el.innerHTML='60<span class="timerhint">按任意键开始</span>';
+}
 function startTimed(){
-  stopTimed();
-  timedEnd=Date.now()+60000;
-  const el=$("timer"); el.classList.add("on"); el.textContent="60";
+  if(timedTimer) clearInterval(timedTimer);
+  timedStarted=true; timedStartAt=Date.now(); timedEnd=timedStartAt+60000;
+  const el=$("timer"); el.classList.add("on"); el.classList.remove("low"); el.textContent="60";
+  hint("限时 60 秒，尽量多打！","");
   timedTimer=setInterval(()=>{
     const left=Math.max(0, Math.ceil((timedEnd-Date.now())/1000));
     el.textContent=left;
     el.classList.toggle("low", left<=10);
     if(left<=0){ stopTimed(); settle(); }
   },200);
+}
+// 键盘输入入口：调整面板自动收起；限时模式首键启动倒计时
+function onKeyboardInput(){
+  closeAdjustPanel();
+  if(playMode==="timed" && !timedStarted && !settled) startTimed();
 }
 function reset(){
   settled = false;
@@ -640,10 +657,10 @@ function reset(){
   stopTimed();
   if(playMode==="daily"){ dailyQueue=buildDailyQueue(); dailyPos=0; }
   hint(playMode==="daily" ? "每日一练：今天固定 10 题，打完打卡"
-     : playMode==="timed" ? "限时 60 秒，尽量多打！"
+     : playMode==="timed" ? "限时 60 秒 · 按任意键开始计时"
      : "键盘上没有字母，靠肌肉记忆打拼音","");
   nextWord();
-  if(playMode==="timed") startTimed();
+  if(playMode==="timed") showTimedStandby();
 }
 function seg(id, attr, fn){
   $(id).addEventListener("click", e=>{
@@ -764,7 +781,7 @@ function settle(){
   lastResult = {
     acc, stars, words, correct, bestStreak, playMode, bank, mode,
     streakDays: streakAlive ? ddNow.streak : 0,
-    times: keyTimes.slice(),
+    times: keyTimes.slice(), timedStartAt,
     date: todayStr().replace(/-/g,".")
   };
   haptic(stars>0 ? "success" : "light");
@@ -780,7 +797,7 @@ function rhythmData(r){
     : (times.length>1 ? Math.max(5,(times[times.length-1]-times[0])/1000) : 30);
   const bins = 15, binSec = dur/bins, counts = new Array(bins).fill(0);
   if(times.length){
-    const t0 = r.playMode==="timed" ? times[times.length-1]-60000 : times[0];
+    const t0 = r.playMode==="timed" ? (r.timedStartAt || times[times.length-1]-60000) : times[0];
     times.forEach(t=>{
       let i = Math.floor((t-t0)/1000/binSec);
       if(i<0) i=0; if(i>=bins) i=bins-1;
@@ -1034,9 +1051,15 @@ function syncMainSegs(){
   [...$("bankSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.bank===bank));
   updateCurLabel();
 }
-$("btnAdjust").addEventListener("click", ()=>{
-  const open = $("adjustPanel").classList.toggle("open");
+function setAdjustOpen(open){
+  $("adjustPanel").classList.toggle("open", open);
   $("adjustChev").textContent = open ? "收起 ▴" : "调整 ▾";
+}
+function closeAdjustPanel(){
+  if($("adjustPanel").classList.contains("open")) setAdjustOpen(false);
+}
+$("btnAdjust").addEventListener("click", ()=>{
+  setAdjustOpen(!$("adjustPanel").classList.contains("open"));
 });
 function refreshSettingsUI(){
   syncSeg("setPlay", playMode);
