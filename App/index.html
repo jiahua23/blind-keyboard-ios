@@ -20,17 +20,23 @@
   .glass{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
     backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
     box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35);border-radius:22px}
-  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
-  header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
-  header .sub{font-size:11px;opacity:.75;margin-top:2px}
-  .stats{display:flex;gap:14px;text-align:center}
-  .stats b{display:block;font-size:17px}
-  .stats span{font-size:10px;opacity:.75}
+  header{display:flex;align-items:center;gap:10px;padding:4px 2px 2px}
+  header h1{font-size:16px;font-weight:700;letter-spacing:1px;flex:none}
+  .statsline{flex:1;text-align:right;font-size:12px;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .statsline b{font-size:13px}
+  .summaryrow{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+  .summarybar{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.10);color:#fff;font-size:13px;font-weight:600;text-align:left}
+  .summarybar .chev{opacity:.75;font-size:12px;flex:none}
+  .adjustpanel{display:none;margin-top:8px;padding:2px 10px 10px;border-radius:18px}
+  .adjustpanel.open{display:block}
+  .adjustpanel .controls{margin-top:8px}
   .controls{display:flex;gap:8px;margin-top:10px}
   .seg{flex:1;display:flex;padding:4px;border-radius:16px}
   .seg button{flex:1;border:0;background:transparent;color:#fff;font-size:13px;padding:7px 2px;border-radius:12px;font-weight:600}
   .seg button.on{background:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
-  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:64px;padding:0 4px}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:6px 4px}
   .source{font-size:13px;opacity:.75;letter-spacing:2px;min-height:18px}
   .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45);
     text-align:center;line-height:1.25;max-width:100%;word-break:break-all}
@@ -42,12 +48,12 @@
   .hint{font-size:12px;opacity:.7;min-height:16px}
   .hint.bad{color:#fca5a5;opacity:1}
   .hint.near{color:#fcd34d;opacity:1}
-  .kb{padding:12px 3px calc(env(safe-area-inset-bottom) + 8px);margin:0 -14px 0;border-radius:24px 24px 0 0}
-  .row{display:flex;gap:3px;margin-bottom:10px;justify-content:center;padding:0}
+  .kb{padding:10px 3px calc(env(safe-area-inset-bottom) + 8px);margin:0 -14px 0;border-radius:24px 24px 0 0}
+  .row{display:flex;gap:3px;margin-bottom:8px;justify-content:center;padding:0}
   .row.r2{padding:0 5%}  /* 第二行错位半个键宽，键宽与第一行一致 */
   .row .spacer{flex:1.5}
   .row:last-child{margin-bottom:0}
-  .key{position:relative;flex:1;height:62px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
+  .key{position:relative;flex:1;height:54px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
     background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
     box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.55);
     color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .05s,box-shadow .05s,background .12s}
@@ -57,16 +63,15 @@
   .key.bad{background:linear-gradient(180deg,#f87171,#dc2626)}
   .key .bump{position:absolute;bottom:9px;width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .key.wide{flex:1.5}
-  .kb.nine .key{height:72px;font-size:19px;max-width:none;flex-direction:column;gap:2px}
+  .kb.nine .key{height:60px;font-size:19px;max-width:none;flex-direction:column;gap:2px}
   .key .letters{font-size:11px;font-weight:600;letter-spacing:2px;opacity:.85}
-  .quicktoggle{flex:none;width:64px;border-radius:16px;border:1px solid rgba(255,255,255,.25);
+  .quicktoggle{flex:none;width:56px;border-radius:16px;border:1px solid rgba(255,255,255,.25);
     background:rgba(255,255,255,.10);color:#fff;font-size:13px;font-weight:700}
   .quicktoggle.on{background:linear-gradient(180deg,#60a5fa,#2563eb)}
-  .actions{display:flex;gap:8px;margin:10px 0}
-  .actions button{flex:1;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;
-    background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .actions button.primary{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .actions{display:flex;gap:26px;justify-content:center;margin:2px 0 10px}
+  .actions button{border:0;background:transparent;color:rgba(255,255,255,.85);
+    font-size:13px;font-weight:600;padding:6px 4px}
+  .actions button.primary{color:#7dd3fc}
   .overlay{position:fixed;inset:0;background:rgba(5,8,20,.72);
     display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
   .overlay.show{display:flex}
@@ -85,8 +90,8 @@
   .card>button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
     background:linear-gradient(180deg,#60a5fa,#2563eb)}
   .best{font-size:12px;opacity:.8;margin-top:8px}
-  .gear{flex:none;width:40px;height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.25);
-    background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;margin-left:10px}
+  .gear{flex:none;width:34px;height:34px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center}
   .gear:active{background:rgba(255,255,255,.3)}
   .card.set{text-align:left}
   .card.set h2{text-align:center}
@@ -118,12 +123,13 @@
   .word .done{color:#4ade80}
   .word .cur{border-bottom:4px solid #fbbf24}
   .word .todo{color:rgba(255,255,255,.55)}
-  .candbar{display:none;margin:0 -14px;padding:8px 12px;border-radius:0;min-height:58px}
-  .kb.t9 .key{height:62px}
+  .candbar{display:none;margin:0 -14px;padding:6px 12px;border-radius:0}
+  .kb.t9 .key{height:56px}
   .candbar.on{display:block}
   .candinput{font-size:13px;opacity:.85;min-height:18px;letter-spacing:1px}
   .candrow{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
-  .cand{flex:1;min-width:52px;border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 0;
+  .candrow:empty{display:none;margin-top:0}
+  .cand{flex:1;min-width:52px;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 0;
     background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:700}
   .cand:active{background:linear-gradient(180deg,#60a5fa,#2563eb)}
   .key .cnt{position:absolute;top:3px;right:5px;font-size:10px;font-weight:800;color:#fff;
@@ -131,18 +137,19 @@
 </style>
 </head>
 <body>
-<header class="glass">
-  <div><h1>盲打键盘</h1><div class="sub">纯单机键位记忆测试 · 预设词库</div></div>
-  <div class="stats">
-    <div><b id="stWords">0</b><span>完成词</span></div>
-    <div><b id="stAcc">—</b><span>准度</span></div>
-    <div><b id="stStreak">0</b><span>连对</span></div>
-  </div>
+<header>
+  <h1>盲打键盘</h1>
+  <div class="statsline"><b id="stWords">0</b> 词 · 准度 <b id="stAcc">—</b> · 连对 <b id="stStreak">0</b></div>
   <button class="gear" id="btnSettings" aria-label="设置">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
 </header>
 
+<div class="summaryrow">
+  <button class="summarybar" id="btnAdjust" aria-label="调整模式"><span id="curLabel">练习 · 日常高频 · 26 键</span><span class="chev" id="adjustChev">调整 ▾</span></button>
+  <button class="quicktoggle" id="btnLetters" aria-label="显示字母">字母</button>
+</div>
+<div class="adjustpanel glass" id="adjustPanel">
 <div class="controls">
   <div class="seg glass" id="playSeg">
     <button data-play="practice" class="on">练习</button>
@@ -156,7 +163,6 @@
     <button data-mode="9">9 键字母</button>
     <button data-mode="t9">T9 选字</button>
   </div>
-  <button class="quicktoggle" id="btnLetters" aria-label="显示字母">字母</button>
 </div>
 <div class="controls">
   <div class="seg glass" id="bankSeg">
@@ -164,6 +170,7 @@
     <button data-bank="idiom">成语</button>
     <button data-bank="article">文章</button>
   </div>
+</div>
 </div>
 
 <div class="stage">
@@ -175,8 +182,8 @@
 </div>
 
 <div class="actions">
-  <button id="btnSkip">跳过这个词</button>
-  <button id="btnSettle" class="primary">结算成绩</button>
+  <button id="btnSkip">跳过</button>
+  <button id="btnSettle" class="primary">结算</button>
 </div>
 
 <div class="candbar glass" id="candBar"><div class="candinput" id="candInput">按数字键打拼音，选字上屏</div><div class="candrow" id="candRow"></div></div>
@@ -206,6 +213,12 @@
 <div class="overlay" id="settingsOverlay" style="z-index:10">
   <div class="card glass set">
     <h2>设置</h2>
+    <div class="setrow">
+      <div><div class="lab">玩法模式</div><div class="desc">练习 / 每日一练 / 限时挑战</div></div>
+      <div class="miniseg" id="setPlay">
+        <button data-v="practice">练习</button><button data-v="daily">每日</button><button data-v="timed">限时</button>
+      </div>
+    </div>
     <div class="setrow">
       <div><div class="lab">震动强度</div><div class="desc">按键触觉反馈</div></div>
       <div class="miniseg" id="setHaptic">
@@ -248,7 +261,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.7 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.8 · 设置自动保存</div>
   </div>
 </div>
 
@@ -340,6 +353,7 @@ function dailyLabel(){
   if(d.streak>0 && (d.last===t || d.last===y)) label+=" 🔥"+d.streak;
   if(d.last===t) label+=" ✓";
   $("btnDaily").textContent=label;
+  if(document.getElementById("curLabel") && typeof playMode!=="undefined") updateCurLabel();
 }
 function seededRng(seed){
   let h=2166136261;
@@ -638,9 +652,9 @@ function seg(id, attr, fn){
     fn(b.dataset[attr]);
   });
 }
-seg("playSeg","play",v=>{ playMode=v; reset(); });
-seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); reset(); });
-seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); reset(); });
+seg("playSeg","play",v=>{ playMode=v; syncMainSegs(); reset(); });
+seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); syncMainSegs(); reset(); });
+seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); syncMainSegs(); reset(); });
 $("btnSkip").addEventListener("click", ()=>{ streak=0; t9input=""; nextWord(); });
 $("btnSettle").addEventListener("click", settle);
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
@@ -1002,13 +1016,30 @@ $("btnShare").addEventListener("click", shareScore);
 function syncSeg(id, val){
   [...$(id).children].forEach(b=>b.classList.toggle("on", b.dataset.v===String(val)));
 }
+function updateCurLabel(){
+  const playName = {practice:"练习", daily:"每日一练", timed:"限时 60 秒"}[playMode] || "练习";
+  const bankName = {daily:"日常高频", idiom:"成语", article:"文章"}[bank] || "";
+  const modeName = mode==="26" ? "26 键" : mode==="9" ? "9 键" : "T9";
+  let label = playName;
+  if(playMode!=="daily") label += " · " + bankName;
+  else { const d=loadDaily();
+    if(d.streak>0 && (d.last===todayStr() || d.last===todayStr(new Date(Date.now()-86400000)))) label += " 🔥"+d.streak;
+    if(d.last===todayStr()) label += " ✓"; }
+  $("curLabel").textContent = label + " · " + modeName;
+}
 function syncMainSegs(){
   $("btnLetters").classList.toggle("on", !!settings.showLetters);
   [...$("playSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.play===playMode));
   [...$("modeSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
   [...$("bankSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.bank===bank));
+  updateCurLabel();
 }
+$("btnAdjust").addEventListener("click", ()=>{
+  const open = $("adjustPanel").classList.toggle("open");
+  $("adjustChev").textContent = open ? "收起 ▴" : "调整 ▾";
+});
 function refreshSettingsUI(){
+  syncSeg("setPlay", playMode);
   syncSeg("setHaptic", settings.haptic);
   syncSeg("setMode", settings.mode);
   syncSeg("setBank", settings.bank);
@@ -1047,6 +1078,7 @@ function miniSeg(id, fn){
     fn(b.dataset.v); saveSettings(); refreshSettingsUI();
   });
 }
+miniSeg("setPlay", v=>{ playMode=v; syncMainSegs(); reset(); });
 miniSeg("setHaptic", v=>{ settings.haptic=v; if(v!=="off") haptic("medium"); });
 miniSeg("setMode", v=>{ settings.mode=v; mode=v; buildKeyboard(); syncMainSegs(); reset(); });
 miniSeg("setBank", v=>{ settings.bank=v; bank=v; syncMainSegs(); reset(); });
