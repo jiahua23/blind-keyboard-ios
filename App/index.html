@@ -30,7 +30,7 @@
   .seg{flex:1;display:flex;padding:4px;border-radius:16px}
   .seg button{flex:1;border:0;background:transparent;color:#fff;font-size:13px;padding:7px 2px;border-radius:12px;font-weight:600}
   .seg button.on{background:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
-  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:88px;padding:0 4px}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:64px;padding:0 4px}
   .source{font-size:13px;opacity:.75;letter-spacing:2px;min-height:18px}
   .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45);
     text-align:center;line-height:1.25;max-width:100%;word-break:break-all}
@@ -111,6 +111,22 @@
   .statlist{font-size:13px;line-height:1.9;opacity:.92}
   .card>button.danger{background:linear-gradient(180deg,#f87171,#dc2626)}
   .card>button.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+  .timer{display:none;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px}
+  .timer.on{display:block}
+  .timer.low{color:#f87171}
+  .word .done{color:#4ade80}
+  .word .cur{border-bottom:4px solid #fbbf24}
+  .word .todo{color:rgba(255,255,255,.55)}
+  .candbar{display:none;margin:0 -14px;padding:8px 12px;border-radius:0;min-height:58px}
+  .kb.t9 .key{height:62px}
+  .candbar.on{display:block}
+  .candinput{font-size:13px;opacity:.85;min-height:18px;letter-spacing:1px}
+  .candrow{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .cand{flex:1;min-width:52px;border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 0;
+    background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:700}
+  .cand:active{background:linear-gradient(180deg,#60a5fa,#2563eb)}
+  .key .cnt{position:absolute;top:3px;right:5px;font-size:10px;font-weight:800;color:#fff;
+    text-shadow:0 1px 3px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -127,9 +143,17 @@
 </header>
 
 <div class="controls">
+  <div class="seg glass" id="playSeg">
+    <button data-play="practice" class="on">练习</button>
+    <button data-play="daily" id="btnDaily">每日一练</button>
+    <button data-play="timed">限时 60 秒</button>
+  </div>
+</div>
+<div class="controls">
   <div class="seg glass" id="modeSeg">
     <button data-mode="26" class="on">26 键全拼</button>
-    <button data-mode="9">9 键九宫格</button>
+    <button data-mode="9">9 键字母</button>
+    <button data-mode="t9">T9 选字</button>
   </div>
   <button class="quicktoggle" id="btnLetters" aria-label="显示字母">字母</button>
 </div>
@@ -142,6 +166,7 @@
 </div>
 
 <div class="stage">
+  <div class="timer" id="timer">60</div>
   <div class="source" id="source"></div>
   <div class="word" id="word">准备</div>
   <div class="pinyin" id="pinyin"></div>
@@ -153,6 +178,7 @@
   <button id="btnSettle" class="primary">结算成绩</button>
 </div>
 
+<div class="candbar glass" id="candBar"><div class="candinput" id="candInput">按数字键打拼音，选字上屏</div><div class="candrow" id="candRow"></div></div>
 <div class="kb glass" id="kb"></div>
 
 <div class="overlay" id="overlay">
@@ -169,6 +195,7 @@
     </div>
     <div style="font-size:13px;opacity:.85">正确键位图</div>
     <div class="keymap" id="keymap"></div>
+    <div class="best" id="rHeat"></div>
     <div class="best" id="rBest"></div>
     <button id="btnAgain">再来一局</button>
   </div>
@@ -190,7 +217,7 @@
     <div class="setrow">
       <div><div class="lab">默认键盘</div><div class="desc">打开 App 时的键盘模式</div></div>
       <div class="miniseg" id="setMode">
-        <button data-v="26">26 键</button><button data-v="9">9 键</button>
+        <button data-v="26">26 键</button><button data-v="9">9 键</button><button data-v="t9">T9</button>
       </div>
     </div>
     <div class="setrow">
@@ -219,7 +246,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.5 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.6 · 设置自动保存</div>
   </div>
 </div>
 
@@ -240,6 +267,92 @@ const ROWS26 = ["qwertyuiop","asdfghjkl","zxcvbnm"];
 const GROUPS9 = {2:"abc",3:"def",4:"ghi",5:"jkl",6:"mno",7:"pqrs",8:"tuv",9:"wxyz"};
 const POS = {};
 ROWS26.forEach((r,y)=>[...r].forEach((ch,x)=>POS[ch]={x:x+(y===1?0.4:y===2?1.1:0),y}));
+
+
+// ---- T9：拼音音节表 + 音节切分 + 候选字 ----
+const SYLLABLES = "a o e ai ei ao ou an en ang eng er ba bo bai bei bao ban ben bang beng bi bie biao bian bin bing bu pa po pai pei pao pou pan pen pang peng pi pie piao pian pin ping pu ma mo me mai mei mao mou man men mang meng mi mie miao miu mian min ming mu fa fo fei fou fan fen fang feng fu da de dai dei dao dou dan den dang deng dong di die diao diu dian ding du duo dui duan dun ta te tai tao tou tan tang teng tong ti tie tiao tian ting tu tuo tui tuan tun na ne nai nei nao nou nan nen nang neng nong ni nie niao niu nian nin niang ning nu nuo nuan nun nv nve la le lai lei lao lou lan lang leng long li lia lie liao liu lian lin liang ling lu luo luan lun lv lve ga ge gai gei gao gou gan gen gang geng gong gu gua guo guai gui guan gun guang ka ke kai kei kao kou kan ken kang keng kong ku kua kuo kuai kui kuan kun kuang ha he hai hei hao hou han hen hang heng hong hu hua huo huai hui huan hun huang ji jia jie jiao jiu jian jin jiang jing jiong ju jue juan jun qi qia qie qiao qiu qian qin qiang qing qiong qu que quan qun xi xia xie xiao xiu xian xin xiang xing xiong xu xue xuan xun zha zhe zhai zhei zhao zhou zhan zhen zhang zheng zhong zhu zhua zhuo zhuai zhui zhuan zhun zhuang cha che chai chao chou chan chen chang cheng chong chu chua chuo chuai chui chuan chun chuang sha she shai shei shao shou shan shen shang sheng shu shua shuo shuai shui shuan shun shuang re rao rou ran ren rang reng rong ru rua ruo rui ruan run za ze zai zei zao zou zan zen zang zeng zong zu zuo zui zuan zun ca ce cai cao cou can cen cang ceng cong cu cuo cui cuan cun sa se sai sao sou san sen sang seng song su suo sui suan sun ya ye yao you yan yin yang ying yong yi yu yue yuan yun wa wo wai wei wan wen wang weng wu m n ng hm hng zi ci si zhi chi shi ri dia rua zi ci si zhi chi shi ri dia rua".split(" ");
+const SYL_SET = new Set(SYLLABLES);
+const DIGIT_OF = {};
+Object.keys(GROUPS9).forEach(d=>[...GROUPS9[d]].forEach(ch=>DIGIT_OF[ch]=d));
+function sylDigits(syl){ return [...syl].map(ch=>DIGIT_OF[ch]||"").join(""); }
+function splitPinyin(p, n){
+  const memo = {};
+  function go(i, k){
+    if(k===0) return i===p.length ? [] : null;
+    if(i>=p.length) return null;
+    const key=i+","+k;
+    if(key in memo) return memo[key];
+    let best=null;
+    for(let L=1; L<=6 && i+L<=p.length; L++){
+      const syl=p.slice(i,i+L);
+      if(!SYL_SET.has(syl)) continue;
+      const rest=go(i+L,k-1);
+      if(rest && (!best || syl.length>best[0].length)) best=[syl].concat(rest);
+    }
+    memo[key]=best;
+    return best;
+  }
+  return go(0,n) || [p];
+}
+// 候选字表：词库全部汉字（按出现频次排序）+ 常用字补充
+const CHAR_FREQ = {}, SYL_CHARS = {};
+function addChar(ch, syl){
+  CHAR_FREQ[ch]=(CHAR_FREQ[ch]||0)+1;
+  if(!SYL_CHARS[syl]) SYL_CHARS[syl]=[];
+  if(!SYL_CHARS[syl].includes(ch)) SYL_CHARS[syl].push(ch);
+}
+Object.values(BANKS).forEach(list=>list.forEach(e=>{
+  const syls=splitPinyin(e.p,[...e.w].length);
+  [...e.w].forEach((ch,i)=>{ if(syls[i]) addChar(ch,syls[i]); });
+}));
+("的:de 一:yi 是:shi 不:bu 了:le 人:ren 我:wo 在:zai 有:you 他:ta 这:zhe 个:ge 上:shang 们:men 来:lai 到:dao 时:shi 大:da 地:di 为:wei 子:zi 中:zhong 你:ni 说:shuo 生:sheng 国:guo 年:nian 着:zhe 就:jiu 那:na 和:he 要:yao 她:ta 出:chu 也:ye 得:de 里:li 后:hou 自:zi 以:yi 会:hui 家:jia 可:ke 下:xia 而:er 过:guo 天:tian 去:qu 能:neng 对:dui 小:xiao 多:duo 然:ran 于:yu 心:xin 学:xue 么:me 之:zhi 都:dou 好:hao 看:kan 起:qi 发:fa 当:dang 没:mei 成:cheng 只:zhi 如:ru 事:shi 把:ba 还:hai 用:yong 第:di 样:yang 道:dao 想:xiang 作:zuo 种:zhong 开:kai 美:mei 总:zong 从:cong 无:wu 情:qing 己:ji 面:mian 最:zui 女:nv 但:dan 现:xian 前:xian 些:xie 所:suo 同:tong 日:ri 手:shou 又:you 行:xing 意:yi 动:dong 方:fang 期:qi 它:ta 头:tou 经:jing 长:chang 儿:er 回:hui 位:wei 分:fen 爱:ai 老:lao 因:yin 很:hen 给:gei 名:ming 法:fa 间:jian 斯:si 知:zhi 世:shi 什:shen 两:liang 次:ci 使:shi 身:shen 者:zhe 被:bei 高:gao 已:yi 亲:qin 其:qi 进:jin 此:ci 话:hua 常:chang 与:yu 活:huo 正:zheng 感:gan 见:jian 明:ming 问:wen 力:li 理:li 点:dian 文:wen 定:ding 本:ben 公:gun 特:te 做:zuo 外:wai 孩:hai 相:xiang 西:xi 果:guo 走:zou 将:jiang 月:yue 十:shi 实:shi 向:xiang 声:sheng 车:che 全:quan 信:xin 重:zhong 三:san 机:ji 工:gong 物:wu 气:qi 每:mei 并:bing 别:bie 真:zhen 打:da 太:tai 新:xin 比:bi 才:cai 便:bian 夫:fu 再:zai 部:bu 水:shui 象:xiang 眼:yan 等:deng 体:ti 却:que 加:jia 主:zhu 界:jie 门:men 利:li 海:hai 受:shou 听:ting 表:biao 德:de 少:shao 克:ke 代:dai 员:yuan 许:xu 先:xian 口:kou 由:you 死:si 安:an 写:xie 性:xing 马:ma 光:guang 白:bai 或:huo 住:zhu 难:nan 望:wang 教:jiao 命:ming 花:hua 结:jie 乐:le 色:se 更:geng 拉:la 东:dong 神:shen 记:ji 处:chu 让:rang 母:mu 父:fu 应:ying 直:zhi 字:zi 场:chang 平:ping 报:bao 友:you 关:guan 放:fang 至:zhi 张:zhang 认:ren 接:jie 告:gao 入:ru 笑:xiao 内:nei 英:ying 军:jun 候:hou 民:min 试:shi 今:jin 读:du 歌:ge 买:mai 钱:qian 吃:chi 喝:he 晚:wan 早:zao 忙:mang 慢:man 快:kuai 远:yuan 近:jin 左:zuo 右:you 坐:zuo 站:zhan 睡:shui 觉:jue 梦:meng 雨:yu 雪:xue 风:feng 云:yun 山:shan 河:he 湖:hu 海:hai 桥:qiao 路:lu 城:cheng 村:cun 店:dian 饭:fan 菜:cai 茶:cha 酒:jiu 书:shu 纸:zhi 笔:bi 画:hua 诗:shi 词:ci 句:ju 题:ti 课:ke 校:xiao 园:yuan 班:ban 级:ji 师:shi 友:you 朋:peng 兄:xiong 弟:di 姐:jie 妹:mei 爷:ye 奶:nai 叔:shu 姨:yi").split(" ").forEach(t=>{const i=t.lastIndexOf(":");const ch=t.slice(0,i);if(!CHAR_FREQ[ch])CHAR_FREQ[ch]=1;const syl=t.slice(i+1);if(!SYL_CHARS[syl])SYL_CHARS[syl]=[];if(!SYL_CHARS[syl].includes(ch))SYL_CHARS[syl].push(ch);});
+Object.keys(SYL_CHARS).forEach(syl=>SYL_CHARS[syl].sort((a,b)=>(CHAR_FREQ[b]||0)-(CHAR_FREQ[a]||0)));
+
+// ---- 错键热力（本局 + 累计）----
+const HEAT_KEY="blindkb-keyheat-v1";
+let sessionHeat={};
+function loadHeat(){ try{ return JSON.parse(localStorage.getItem(HEAT_KEY)||"{}"); }catch(e){ return {}; } }
+function recordHeat(letter, isNear){
+  if(!letter) return;
+  const bump=h=>{ if(!h[letter]) h[letter]=[0,0]; h[letter][isNear?1:0]++; };
+  bump(sessionHeat);
+  try{ const h=loadHeat(); bump(h); localStorage.setItem(HEAT_KEY,JSON.stringify(h)); }catch(e){}
+}
+function heatTop(h, n){
+  return Object.keys(h).map(k=>[k,h[k][0]+h[k][1]]).filter(x=>x[1]>0)
+    .sort((a,b)=>b[1]-a[1]).slice(0,n);
+}
+
+// ---- 玩法状态：练习 / 每日一练 / 限时 ----
+let playMode="practice";
+let dailyQueue=[], dailyPos=0;
+let timedTimer=null, timedEnd=0;
+let t9input="", curSyls=[];
+const DAILY_KEY="blindkb-daily-v1", TIMED_KEY="blindkb-timed-best";
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function loadDaily(){ try{ return Object.assign({last:"",streak:0,total:0},JSON.parse(localStorage.getItem(DAILY_KEY)||"{}")); }catch(e){ return {last:"",streak:0,total:0}; } }
+function dailyLabel(){
+  const d=loadDaily(), t=todayStr();
+  const y=todayStr(new Date(Date.now()-86400000));
+  let label="每日一练";
+  if(d.streak>0 && (d.last===t || d.last===y)) label+=" 🔥"+d.streak;
+  if(d.last===t) label+=" ✓";
+  $("btnDaily").textContent=label;
+}
+function seededRng(seed){
+  let h=2166136261;
+  for(const ch of seed){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); }
+  return function(){ h=Math.imul(h^h>>>15,2246822507); h=Math.imul(h^h>>>13,3266489909); return ((h^=h>>>16)>>>0)/4294967296; };
+}
+function buildDailyQueue(){
+  const rng=seededRng("blindkb-"+todayStr());
+  const pick=(list,n)=>{ const a=list.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a.slice(0,n); };
+  const q=pick(BANKS.daily,4).concat(pick(BANKS.idiom,3),pick(BANKS.article,3));
+  for(let i=q.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [q[i],q[j]]=[q[j],q[i]]; }
+  return q;
+}
 
 // 设置：localStorage 持久化，重启保留
 const SET_KEY = "blindkb-settings-v1";
@@ -296,13 +409,26 @@ function sound(kind){
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function nextWord(){
-  if(!bag.length) bag = shuffle(BANKS[bank].slice());
-  cur = bag.pop(); idx = 0; render();
+  if(playMode==="daily"){
+    if(dailyPos>=dailyQueue.length){ settle(); return; }
+    cur = dailyQueue[dailyPos++];
+  } else {
+    if(!bag.length) bag = shuffle(BANKS[bank].slice());
+    cur = bag.pop();
+  }
+  idx = 0; t9input="";
+  curSyls = cur ? splitPinyin(cur.p,[...cur.w].length) : [];
+  render();
 }
 function render(){
   const w = cur ? cur.w : "准备";
-  $("word").textContent = w;
-  $("source").textContent = cur && cur.s ? "《" + cur.s.split("·")[0] + "》" + (cur.s.split("·")[1] ? " · " + cur.s.split("·")[1] : "") : "";
+  if(mode==="t9" && cur){
+    $("word").innerHTML = [...w].map((ch,i)=>
+      `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${ch}</span>`).join("");
+  } else $("word").textContent = w;
+  let src = cur && cur.s ? "《" + cur.s.split("·")[0] + "》" + (cur.s.split("·")[1] ? " · " + cur.s.split("·")[1] : "") : "";
+  if(playMode==="daily") src = "每日一练 · " + todayStr().slice(5) + " · 第 " + Math.min(dailyPos,10) + "/10 题" + (src ? " · " + src : "");
+  $("source").textContent = src;
   const wl = w.length;
   const wEl = $("word");
   wEl.style.fontSize = (wl<=4?52:wl<=6?44:wl<=8?36:wl<=10?31:wl<=12?27:24) + "px";
@@ -311,16 +437,24 @@ function render(){
   const pEl = $("pinyin");
   pEl.style.fontSize = (p.length<=16?24:p.length<=24?20:p.length<=34?17:15) + "px";
   pEl.style.letterSpacing = (p.length<=16?5:p.length<=24?3:2) + "px";
-  $("pinyin").innerHTML = [...p].map((ch,i)=>
-    `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${settings.pinyin ? ch : "•"}</span>`).join("");
-  $("stWords").textContent = settings.round > 0 ? words + "/" + settings.round : words;
+  if(mode==="t9" && cur){
+    $("pinyin").innerHTML = curSyls.map((syl,i)=>
+      `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${settings.pinyin ? syl : "••"}</span>`).join(" ");
+  } else {
+    $("pinyin").innerHTML = [...p].map((ch,i)=>
+      `<span class="${i<idx?"done":i===idx?"cur":"todo"}">${settings.pinyin ? ch : "•"}</span>`).join("");
+  }
+  $("stWords").textContent = playMode==="daily" ? words + "/10"
+    : (playMode==="practice" && settings.round > 0 ? words + "/" + settings.round : words);
+  if(mode==="t9") renderCand();
   $("stAcc").textContent = presses ? Math.round(correct/presses*100)+"%" : "—";
   $("stStreak").textContent = streak;
 }
 function hint(t, cls){ const h=$("hint"); h.textContent=t; h.className="hint "+(cls||""); }
 
 function buildKeyboard(){
-  kb.innerHTML=""; kb.className = "kb glass" + (mode==="9" ? " nine" : "");
+  kb.innerHTML=""; kb.className = "kb glass" + (mode!=="26" ? " nine" : "") + (mode==="t9" ? " t9" : "");
+  $("candBar").classList.toggle("on", mode==="t9");
   const mkKey = (label, val, wide, bump) => {
     const b=document.createElement("button"); b.className="key"+(wide?" wide":"");
     b.innerHTML = label + (bump ? '<span class="bump"></span>' : "");
@@ -343,7 +477,7 @@ function buildKeyboard(){
       r.forEach(v=>{
         if(v===""){ const s=document.createElement("div"); s.style.flex="1"; row.appendChild(s); }
         else if(v==="DEL") row.appendChild(mkKey("⌫","DEL"));
-        else row.appendChild(mkKey(String(v) + (settings.showLetters && GROUPS9[v] ? '<span class="letters">' + GROUPS9[v].toUpperCase() + "</span>" : ""), String(v)));
+        else row.appendChild(mkKey(String(v) + ((mode==="t9" || settings.showLetters) && GROUPS9[v] ? '<span class="letters">' + GROUPS9[v].toUpperCase() + "</span>" : ""), String(v)));
       });
       kb.appendChild(row);
     });
@@ -354,8 +488,17 @@ function flash(btn, cls){
   btn.classList.add(cls);
   setTimeout(()=>btn.classList.remove(cls), 180);
 }
+function wordDone(){
+  haptic("medium"); sound("word");
+  words++; bumpStats(false, true); hint("✓ "+cur.w+" 完成，下一词","");
+  render();
+  if(playMode==="daily" && dailyPos>=dailyQueue.length){ setTimeout(settle, 420); }
+  else if(playMode==="practice" && settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
+  else setTimeout(nextWord, 260);
+}
 function press(val, btn){
   if(!cur) return;
+  if(mode==="t9"){ pressT9(val, btn); return; }
   if(val==="DEL"){ haptic("light"); sound("key"); if(idx>0){ idx--; render(); } flash(btn,"near"); return; }
   const target = cur.p[idx];
   presses++;
@@ -378,30 +521,111 @@ function press(val, btn){
   if(hit){
     correct++; streak++; bestStreak=Math.max(bestStreak,streak);
     flash(btn,"ok"); idx++;
-    if(idx>=cur.p.length){
-      haptic("medium"); sound("word");
-      words++; bumpStats(false, true); hint("✓ "+cur.w+" 完成，下一词","");
-      render();
-      if(settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
-      else setTimeout(nextWord, 260);
-      return;
-    } else { haptic("light"); sound("ok"); hint(""); }
+    if(idx>=cur.p.length){ wordDone(); return; }
+    else { haptic("light"); sound("ok"); hint(""); }
   } else if(isNear){
     haptic("medium"); sound("near");
-    near++; streak=0; flash(btn,"near"); hint("偏了一位，再想想位置","near");
+    near++; streak=0; recordHeat(target,true); flash(btn,"near"); hint("偏了一位，再想想位置","near");
   } else {
     haptic("warning"); sound("bad");
-    bad++; streak=0; flash(btn,"bad"); hint("不对，换个位置试试","bad");
+    bad++; streak=0; recordHeat(target,false); flash(btn,"bad"); hint("不对，换个位置试试","bad");
   }
   render();
 }
 
+function t9Candidates(){
+  if(!t9input) return {syls:[], chars:[]};
+  const exact=[], prefix=[];
+  SYLLABLES.forEach(syl=>{
+    const d=sylDigits(syl);
+    if(d===t9input) exact.push(syl);
+    else if(d.startsWith(t9input)) prefix.push(syl);
+  });
+  prefix.sort((a,b)=>a.length-b.length);
+  const seen=new Set(), chars=[];
+  exact.concat(prefix).forEach(syl=>{
+    (SYL_CHARS[syl]||[]).forEach(ch=>{
+      if(!seen.has(ch)){ seen.add(ch); chars.push(ch); }
+    });
+  });
+  return {syls:exact.concat(prefix).slice(0,6), chars:chars.slice(0,12)};
+}
+function renderCand(){
+  const bar=$("candBar"); if(!bar) return;
+  const targetSyl = curSyls[idx] || "";
+  if(!t9input){
+    $("candInput").textContent = "打「" + ([...cur.w][idx]||"") + "」的拼音" + (settings.pinyin && targetSyl ? "（"+targetSyl+"）" : "") + "，按数字键选字";
+    $("candRow").innerHTML="";
+    return;
+  }
+  const {syls, chars} = t9Candidates();
+  $("candInput").textContent = t9input + (syls.length ? " · " + syls.join(" ") : " · 无匹配音节，删一位试试");
+  $("candRow").innerHTML="";
+  chars.forEach(ch=>{
+    const b=document.createElement("button"); b.className="cand"; b.textContent=ch;
+    b.addEventListener("pointerdown", e=>{ e.preventDefault(); selectT9(ch); });
+    $("candRow").appendChild(b);
+  });
+}
+function selectT9(ch){
+  if(!cur) return;
+  const target=[...cur.w][idx];
+  presses++;
+  if(ch===target){
+    correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+    bumpStats(true,false);
+    idx++; t9input="";
+    if(idx>=[...cur.w].length){ wordDone(); return; }
+    haptic("light"); sound("ok"); hint("");
+  } else {
+    bad++; streak=0; bumpStats(false,false);
+    recordHeat((curSyls[idx]||"")[0], false);
+    haptic("warning"); sound("bad");
+    hint("选错了，要打的是「"+target+"」","bad");
+    t9input="";
+  }
+  render();
+}
+function pressT9(val, btn){
+  if(val==="DEL"){
+    haptic("light"); sound("key");
+    t9input=t9input.slice(0,-1); flash(btn,"near"); renderCand(); return;
+  }
+  if(!GROUPS9[val]){ flash(btn,"bad"); return; }
+  if(t9input.length>=6) return;
+  t9input+=val;
+  haptic("light"); sound("key"); flash(btn,"ok");
+  renderCand();
+}
+
 let settled = false;
+function stopTimed(){
+  if(timedTimer) clearInterval(timedTimer);
+  timedTimer=null;
+  $("timer").classList.remove("on","low");
+}
+function startTimed(){
+  stopTimed();
+  timedEnd=Date.now()+60000;
+  const el=$("timer"); el.classList.add("on"); el.textContent="60";
+  timedTimer=setInterval(()=>{
+    const left=Math.max(0, Math.ceil((timedEnd-Date.now())/1000));
+    el.textContent=left;
+    el.classList.toggle("low", left<=10);
+    if(left<=0){ stopTimed(); settle(); }
+  },200);
+}
 function reset(){
   settled = false;
   bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
-  hint("键盘上没有字母，靠肌肉记忆打拼音","");
+  sessionHeat={}; t9input="";
+  stopTimed();
+  if(playMode==="daily"){ dailyQueue=buildDailyQueue(); dailyPos=0; }
+  hint(playMode==="daily" ? "每日一练：今天固定 10 题，打完打卡"
+     : playMode==="timed" ? "限时 60 秒，尽量多打！"
+     : "键盘上没有字母，靠肌肉记忆打拼音","");
   nextWord();
+  if(playMode==="timed") startTimed();
 }
 function seg(id, attr, fn){
   $(id).addEventListener("click", e=>{
@@ -410,9 +634,10 @@ function seg(id, attr, fn){
     fn(b.dataset[attr]);
   });
 }
+seg("playSeg","play",v=>{ playMode=v; reset(); });
 seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); reset(); });
 seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); reset(); });
-$("btnSkip").addEventListener("click", ()=>{ streak=0; nextWord(); render(); });
+$("btnSkip").addEventListener("click", ()=>{ streak=0; t9input=""; nextWord(); });
 $("btnSettle").addEventListener("click", settle);
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
 
@@ -432,10 +657,14 @@ function bumpStats(hit, wordDone){
 
 function settle(){
   if(settled) return; settled = true;
+  stopTimed();
   try{ const s=loadStats(); s.games++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){}
   const acc = presses ? Math.round(correct/presses*100) : 0;
-  const stars = acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
-  $("rTitle").textContent = "本局成绩";
+  const stars = playMode==="timed"
+    ? (acc>=90&&words>=8 ? 3 : acc>=80&&words>=5 ? 2 : words>=2 ? 1 : 0)
+    : acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
+  $("rTitle").textContent = playMode==="daily" ? "每日一练成绩"
+    : playMode==="timed" ? "限时 60 秒成绩" : "本局成绩";
   $("rStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
   $("rAcc").textContent = acc+"%";
   $("rWords").textContent = words;
@@ -444,12 +673,24 @@ function settle(){
   $("rNear").textContent = near;
   $("rBad").textContent = bad;
   const km=$("keymap"); km.innerHTML="";
+  const heatCount=letters=>letters.reduce((sum,ch)=>{
+    const h=sessionHeat[ch]; return sum+(h?h[0]+h[1]:0); },0);
+  const heatMax=Math.max(1,...Object.values(sessionHeat).map(h=>h[0]+h[1]));
+  const paint=(k,count)=>{
+    if(count>0){
+      const t=count/heatMax;
+      k.style.background = t>0.66 ? "linear-gradient(180deg,#f87171,#dc2626)"
+        : t>0.33 ? "linear-gradient(180deg,#fb923c,#ea580c)"
+        : "linear-gradient(180deg,#fbbf24,#d97706)";
+      k.innerHTML += '<span class="cnt">'+count+'</span>';
+    }
+  };
   if(mode==="26"){
     ROWS26.forEach((r,ri)=>{
       const row=document.createElement("div"); row.className="row"+(ri===1?" r2":"");
       const spacer=()=>{ const sp=document.createElement("div"); sp.className="spacer"; return sp; };
       if(ri===2) row.appendChild(spacer());
-      [...r].forEach(ch=>{ const k=document.createElement("div"); k.className="key"; k.textContent=ch.toUpperCase(); row.appendChild(k); });
+      [...r].forEach(ch=>{ const k=document.createElement("div"); k.className="key"; k.textContent=ch.toUpperCase(); paint(k,heatCount([ch])); row.appendChild(k); });
       if(ri===2) row.appendChild(spacer());
       km.appendChild(row);
     });
@@ -457,18 +698,47 @@ function settle(){
     [[1,2,3],[4,5,6],[7,8,9]].forEach(r=>{
       const row=document.createElement("div"); row.className="row";
       r.forEach(v=>{ const k=document.createElement("div"); k.className="key";
-        k.textContent = v + (GROUPS9[v] ? " "+GROUPS9[v].toUpperCase() : ""); row.appendChild(k); });
+        k.textContent = v + (GROUPS9[v] ? " "+GROUPS9[v].toUpperCase() : "");
+        paint(k, heatCount([...(GROUPS9[v]||"")])); row.appendChild(k); });
       km.appendChild(row);
     });
   }
+  const topS=heatTop(sessionHeat,3), topC=heatTop(loadHeat(),3);
+  $("rHeat").textContent =
+    (topS.length ? "本局最常错：" + topS.map(x=>x[0].toUpperCase()+"×"+x[1]).join(" ") + "（键位图颜色越红错得越多）" : "本局没有错键，漂亮！")
+    + (topC.length ? " · 累计最常错：" + topC.map(x=>x[0].toUpperCase()+"×"+x[1]).join(" ") : "");
   try{
-    const key="blindkb-best-"+mode+"-"+bank;
-    const prev=JSON.parse(localStorage.getItem(key)||"null");
-    if(!prev || acc>prev.acc || (acc===prev.acc && words>prev.words)){
-      localStorage.setItem(key, JSON.stringify({acc,words,streak:bestStreak}));
-      $("rBest").textContent = "新纪录！历史最佳 "+acc+"% · "+words+" 词";
+    if(playMode==="daily"){
+      const d=loadDaily(), t=todayStr();
+      const y=todayStr(new Date(Date.now()-86400000));
+      if(words>=7 && d.last!==t){
+        d.streak = d.last===y ? d.streak+1 : 1;
+        d.total++; d.last=t;
+        localStorage.setItem(DAILY_KEY, JSON.stringify(d));
+        $("rBest").textContent = "打卡成功 🔥 连续 " + d.streak + " 天 · 累计打卡 " + d.total + " 天";
+      } else if(d.last===t){
+        $("rBest").textContent = "今天已打卡 🔥 连续 " + d.streak + " 天";
+      } else {
+        $("rBest").textContent = "完成至少 7 词才能打卡，这次 " + words + " 词";
+      }
+      dailyLabel();
+    } else if(playMode==="timed"){
+      const prev=JSON.parse(localStorage.getItem(TIMED_KEY)||"null");
+      if(!prev || correct>prev.letters || (correct===prev.letters && acc>prev.acc)){
+        localStorage.setItem(TIMED_KEY, JSON.stringify({letters:correct,words,acc}));
+        $("rBest").textContent = "新纪录！60 秒打对 " + correct + " 个字母 · " + words + " 词";
+      } else {
+        $("rBest").textContent = "历史最佳：60 秒打对 " + prev.letters + " 个字母 · " + prev.words + " 词 · 准度 " + prev.acc + "%";
+      }
     } else {
-      $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
+      const key="blindkb-best-"+mode+"-"+bank;
+      const prev=JSON.parse(localStorage.getItem(key)||"null");
+      if(!prev || acc>prev.acc || (acc===prev.acc && words>prev.words)){
+        localStorage.setItem(key, JSON.stringify({acc,words,streak:bestStreak}));
+        $("rBest").textContent = "新纪录！历史最佳 "+acc+"% · "+words+" 词";
+      } else {
+        $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
+      }
     }
   }catch(e){ $("rBest").textContent=""; }
   haptic(stars>0 ? "success" : "light");
@@ -482,6 +752,7 @@ function syncSeg(id, val){
 }
 function syncMainSegs(){
   $("btnLetters").classList.toggle("on", !!settings.showLetters);
+  [...$("playSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.play===playMode));
   [...$("modeSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.mode===mode));
   [...$("bankSeg").children].forEach(b=>b.classList.toggle("on", b.dataset.bank===bank));
 }
@@ -504,12 +775,18 @@ function renderStatList(){
     const acc = s.presses ? Math.round(s.correct/s.presses*100) : 0;
     lines.push("累计 "+s.games+" 局 · 完成 "+s.words+" 词 · 总准度 "+acc+"%");
   }
-  ["26","9"].forEach(m=>Object.keys(bankName).forEach(b=>{
+  ["26","9","t9"].forEach(m=>Object.keys(bankName).forEach(b=>{
     try{
       const r = JSON.parse(localStorage.getItem("blindkb-best-"+m+"-"+b)||"null");
-      if(r) lines.push((m==="26"?"26键":"9键")+" · "+bankName[b]+"：最佳 "+r.acc+"% · "+r.words+" 词 · 连对 "+r.streak);
+      if(r) lines.push((m==="26"?"26键":m==="9"?"9键":"T9")+" · "+bankName[b]+"：最佳 "+r.acc+"% · "+r.words+" 词 · 连对 "+r.streak);
     }catch(e){}
   }));
+  const topC=heatTop(loadHeat(),5);
+  if(topC.length) lines.push("累计最常错的键：" + topC.map(x=>x[0].toUpperCase()+"×"+x[1]).join(" "));
+  const dd=loadDaily();
+  if(dd.total) lines.push("每日一练：连续 " + dd.streak + " 天 · 累计打卡 " + dd.total + " 天");
+  try{ const tb=JSON.parse(localStorage.getItem(TIMED_KEY)||"null");
+    if(tb) lines.push("限时最佳：60 秒打对 " + tb.letters + " 个字母 · " + tb.words + " 词"); }catch(e){}
   $("statList").innerHTML = lines.length ? lines.join("<br>") : "暂无记录，打完一局结算后会出现";
 }
 function miniSeg(id, fn){
@@ -547,13 +824,13 @@ $("btnClear").addEventListener("click", ()=>{
     const keys=[];
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);
-      if(k && (k.startsWith("blindkb-best-") || k===STATS_KEY)) keys.push(k);
+      if(k && k.startsWith("blindkb-") && k!==SET_KEY) keys.push(k);
     }
     keys.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
   $("btnClear").textContent = "已清除";
   setTimeout(()=>$("btnClear").textContent="清除全部记录", 1500);
-  renderStatList();
+  renderStatList(); dailyLabel();
 });
 $("btnSettings").addEventListener("click", ()=>{
   refreshSettingsUI(); $("settingsOverlay").classList.add("show");
@@ -579,6 +856,7 @@ document.addEventListener("dblclick", e=>e.preventDefault());
 try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
   if(k && k.endsWith("-race")) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(e){}
 syncMainSegs();
+dailyLabel();
 buildKeyboard();
 reset();
 </script>
