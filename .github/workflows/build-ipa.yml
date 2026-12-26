@@ -1,0 +1,57 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build app bundle
+        run: |
+          set -euo pipefail
+          APP="Payload/BlindKeyboard.app"
+          mkdir -p "$APP"
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "SDK: $SDK_PATH"
+          xcrun --sdk iphoneos swiftc \
+            -target arm64-apple-ios15.0 \
+            -sdk "$SDK_PATH" \
+            -O \
+            -framework UIKit \
+            -framework WebKit \
+            -o "$APP/BlindKeyboard" \
+            Sources/main.swift
+          cp App/Info.plist "$APP/Info.plist"
+          cp App/index.html "$APP/index.html"
+          base64 -D -i App/AppIcon.b64 -o /tmp/AppIcon1024.png
+          sips -z 180 180 /tmp/AppIcon1024.png --out "$APP/AppIcon60x60@3x.png" >/dev/null
+          sips -z 120 120 /tmp/AppIcon1024.png --out "$APP/AppIcon60x60@2x.png" >/dev/null
+          sips -z 152 152 /tmp/AppIcon1024.png --out "$APP/AppIcon76x76@2x.png" >/dev/null
+          sips -z 167 167 /tmp/AppIcon1024.png --out "$APP/AppIcon83.5x83.5@2x.png" >/dev/null
+          printf 'APPL????' > "$APP/PkgInfo"
+          codesign --force --sign - --timestamp=none "$APP"
+          codesign -dv "$APP" || true
+          file "$APP/BlindKeyboard"
+          ls -la "$APP"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          ditto -c -k --sequesterRsrc --keepParent Payload BlindKeyboard-unsigned.ipa
+          ls -lh BlindKeyboard-unsigned.ipa
+          unzip -l BlindKeyboard-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlindKeyboard-unsigned-ipa
+          path: BlindKeyboard-unsigned.ipa
+          if-no-files-found: error
