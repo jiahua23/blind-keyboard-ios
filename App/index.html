@@ -58,10 +58,12 @@
     background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:700;
     backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   .actions button.primary{background:linear-gradient(180deg,#60a5fa,#2563eb)}
-  .overlay{position:fixed;inset:0;background:rgba(5,8,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  .overlay{position:fixed;inset:0;background:rgba(5,8,20,.72);
     display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
   .overlay.show{display:flex}
-  .card{width:100%;max-width:420px;padding:22px;text-align:center;max-height:88vh;overflow:auto}
+  .card{width:100%;max-width:420px;padding:22px;text-align:center;max-height:88vh;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    backdrop-filter:none;-webkit-backdrop-filter:none;background:#141c38}
   .card h2{font-size:22px;margin-bottom:6px}
   .stars{font-size:34px;letter-spacing:6px;color:#fbbf24;text-shadow:0 4px 14px rgba(251,191,36,.5)}
   .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}
@@ -71,7 +73,7 @@
   .keymap{margin:10px 0 4px}
   .keymap .row{margin-bottom:5px}
   .keymap .key{height:38px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}
-  .card button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
+  .card>button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
     background:linear-gradient(180deg,#60a5fa,#2563eb)}
   .best{font-size:12px;opacity:.8;margin-top:8px}
   .gear{flex:none;width:40px;height:40px;border-radius:14px;border:1px solid rgba(255,255,255,.25);
@@ -82,22 +84,24 @@
   .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 2px;
     border-bottom:1px solid rgba(255,255,255,.14)}
   .setrow:last-of-type{border-bottom:0}
-  .setrow .lab{font-size:15px;font-weight:600}
+  .setrow>div:first-child{flex:1;min-width:0}
+  .setrow .lab{font-size:15px;font-weight:600;white-space:nowrap}
+  .setrow .desc{white-space:normal}
   .setrow .desc{font-size:11px;opacity:.7;margin-top:2px}
   .miniseg{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.10);
     border:1px solid rgba(255,255,255,.18);flex:none}
   .miniseg button{border:0;background:transparent;color:#fff;font-size:12px;font-weight:600;
     padding:6px 9px;border-radius:9px;width:auto;margin:0}
   .miniseg button.on{background:rgba(255,255,255,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
-  .switch{flex:none;width:52px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.3);
+  .switch{flex:none;width:52px;min-width:52px;max-width:52px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.3);
     background:rgba(255,255,255,.14);position:relative;padding:0;margin:0;transition:background .15s}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
     background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:left .15s}
   .switch.on{background:linear-gradient(180deg,#4ade80,#16a34a)}
   .switch.on::after{left:23px}
   .statlist{font-size:13px;line-height:1.9;opacity:.92}
-  .card button.danger{background:linear-gradient(180deg,#f87171,#dc2626)}
-  .card button.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+  .card>button.danger{background:linear-gradient(180deg,#f87171,#dc2626)}
+  .card>button.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
@@ -200,7 +204,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.2 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.3 · 设置自动保存</div>
   </div>
 </div>
 
