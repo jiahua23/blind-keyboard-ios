@@ -13,6 +13,7 @@ final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 
 final class ViewController: UIViewController, WKScriptMessageHandler {
     private var webView: WKWebView!
+    private var statusBarStyle: UIStatusBarStyle = .lightContent
 
     // 触觉发生器常驻并提前 prepare()，降低按键震动延迟
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
@@ -22,7 +23,12 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(red: 0.04, green: 0.06, blue: 0.13, alpha: 1)
+        // 初始按系统外观（默认跟随系统），网页加载后会通过 theme 桥校正为用户选择
+        let systemLight = traitCollection.userInterfaceStyle == .light
+        statusBarStyle = systemLight ? .darkContent : .lightContent
+        view.backgroundColor = systemLight
+            ? UIColor(red: 0.93, green: 0.95, blue: 0.99, alpha: 1)
+            : UIColor(red: 0.04, green: 0.06, blue: 0.13, alpha: 1)
 
         lightImpact.prepare()
         mediumImpact.prepare()
@@ -33,6 +39,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         config.allowsInlineMediaPlayback = true
         config.userContentController.add(WeakScriptMessageHandler(self), name: "haptic")
         config.userContentController.add(WeakScriptMessageHandler(self), name: "share")
+        config.userContentController.add(WeakScriptMessageHandler(self), name: "theme")
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.isOpaque = false
@@ -54,6 +61,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         if message.name == "share" { handleShare(message); return }
+        if message.name == "theme" { handleTheme(message); return }
         guard message.name == "haptic" else { return }
         var kind = ""
         var level = "medium"
@@ -112,8 +120,24 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         present(vc, animated: true)
     }
 
+    // 网页外观切换时调用：
+    // window.webkit.messageHandlers.theme.postMessage({style: "light"|"dark", appearance: "system"|"light"|"dark"})
+    // 状态栏文字颜色和底色随主题走；跟随系统时不强制界面风格。
+    private func handleTheme(_ message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any],
+              let style = body["style"] as? String else { return }
+        let appearance = body["appearance"] as? String ?? "system"
+        let light = style == "light"
+        overrideUserInterfaceStyle = appearance == "system" ? .unspecified : (light ? .light : .dark)
+        statusBarStyle = light ? .darkContent : .lightContent
+        view.backgroundColor = light
+            ? UIColor(red: 0.93, green: 0.95, blue: 0.99, alpha: 1)
+            : UIColor(red: 0.04, green: 0.06, blue: 0.13, alpha: 1)
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
     override var prefersStatusBarHidden: Bool { false }
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var preferredStatusBarStyle: UIStatusBarStyle { statusBarStyle }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .portrait }
 }
 
