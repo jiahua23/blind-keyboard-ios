@@ -32,16 +32,6 @@
   .seg button.on{background:rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25)}
   .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:88px;padding:0 4px}
   .source{font-size:13px;opacity:.75;letter-spacing:2px;min-height:18px}
-  .race{display:none;width:100%;position:relative;padding-right:30px}
-  .race.on{display:block}
-  .lane{position:relative;height:36px;border-radius:12px;margin-bottom:6px;
-    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20)}
-  .lane::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;
-    background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 8px,transparent 8px 16px)}
-  .lane .tag{position:absolute;left:8px;top:3px;font-size:10px;opacity:.8;z-index:2}
-  .racer{position:absolute;top:50%;left:4%;transform:translate(-50%,-50%);font-size:25px;z-index:2;
-    transition:left .22s linear;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
-  .finish{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:26px}
   .word{font-size:52px;font-weight:800;letter-spacing:6px;text-shadow:0 6px 24px rgba(0,0,0,.45);
     text-align:center;line-height:1.25;max-width:100%;word-break:break-all}
   .pinyin{font-size:24px;letter-spacing:5px;font-weight:600;font-variant-numeric:tabular-nums;
@@ -52,10 +42,12 @@
   .hint{font-size:12px;opacity:.7;min-height:16px}
   .hint.bad{color:#fca5a5;opacity:1}
   .hint.near{color:#fcd34d;opacity:1}
-  .kb{padding:12px 6px calc(env(safe-area-inset-bottom) + 8px);margin:0 -8px 0;border-radius:24px 24px 0 0}
-  .row{display:flex;gap:5px;margin-bottom:10px;justify-content:center;padding:0 2px}
+  .kb{padding:12px 3px calc(env(safe-area-inset-bottom) + 8px);margin:0 -14px 0;border-radius:24px 24px 0 0}
+  .row{display:flex;gap:3px;margin-bottom:10px;justify-content:center;padding:0}
+  .row.r2{padding:0 5%}  /* 第二行错位半个键宽，键宽与第一行一致 */
+  .row .spacer{flex:1.5}
   .row:last-child{margin-bottom:0}
-  .key{position:relative;flex:1;max-width:64px;height:60px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
+  .key{position:relative;flex:1;height:62px;border-radius:11px;border:1px solid rgba(255,255,255,.28);
     background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12));
     box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.55);
     color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .05s,box-shadow .05s,background .12s}
@@ -64,7 +56,7 @@
   .key.near{background:linear-gradient(180deg,#fbbf24,#d97706)}
   .key.bad{background:linear-gradient(180deg,#f87171,#dc2626)}
   .key .bump{position:absolute;bottom:9px;width:16px;height:4px;border-radius:2px;background:rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(0,0,0,.4)}
-  .key.wide{flex:1.6;max-width:96px}
+  .key.wide{flex:1.5}
   .kb.nine .key{height:72px;font-size:19px;max-width:none;flex-direction:column;gap:2px}
   .key .letters{font-size:11px;font-weight:600;letter-spacing:2px;opacity:.85}
   .quicktoggle{flex:none;width:64px;border-radius:16px;border:1px solid rgba(255,255,255,.25);
@@ -88,7 +80,7 @@
   .grid b{display:block;font-size:20px}
   .grid span{font-size:11px;opacity:.75}
   .keymap{margin:10px 0 4px}
-  .keymap .row{margin-bottom:5px}
+  .keymap .row{margin-bottom:5px;gap:4px}
   .keymap .key{height:38px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none}
   .card>button{width:100%;border:0;border-radius:16px;padding:14px;margin-top:12px;font-size:15px;font-weight:700;color:#fff;
     background:linear-gradient(180deg,#60a5fa,#2563eb)}
@@ -135,12 +127,6 @@
 </header>
 
 <div class="controls">
-  <div class="seg glass" id="appModeSeg">
-    <button data-app="practice" class="on">练习模式</button>
-    <button data-app="race">🏁 竞速模式</button>
-  </div>
-</div>
-<div class="controls">
   <div class="seg glass" id="modeSeg">
     <button data-mode="26" class="on">26 键全拼</button>
     <button data-mode="9">9 键九宫格</button>
@@ -156,11 +142,6 @@
 </div>
 
 <div class="stage">
-  <div class="race" id="raceTrack">
-    <div class="lane"><span class="tag">你</span><span class="racer" id="racerYou">🏃</span></div>
-    <div class="lane"><span class="tag">电脑</span><span class="racer" id="racerCpu">🤖</span></div>
-    <div class="finish">🏁</div>
-  </div>
   <div class="source" id="source"></div>
   <div class="word" id="word">准备</div>
   <div class="pinyin" id="pinyin"></div>
@@ -238,7 +219,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.4 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.5 · 设置自动保存</div>
   </div>
 </div>
 
@@ -349,8 +330,8 @@ function buildKeyboard(){
   };
   if(mode==="26"){
     ROWS26.forEach((r,ri)=>{
-      const row=document.createElement("div"); row.className="row";
-      if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
+      const row=document.createElement("div"); row.className="row"+(ri===1?" r2":"");
+      if(ri===2){ const sp=document.createElement("div"); sp.className="spacer"; row.appendChild(sp); }
       [...r].forEach(ch=> row.appendChild(mkKey(settings.showLetters ? ch.toUpperCase() : "", ch, false, ch==="f"||ch==="j")));
       if(ri===2) row.appendChild(mkKey("⌫","DEL",true));
       kb.appendChild(row);
@@ -396,17 +377,12 @@ function press(val, btn){
   bumpStats(hit, false);
   if(hit){
     correct++; streak++; bestStreak=Math.max(bestStreak,streak);
-    if(appMode==="race" && !race.over){
-      race.you = Math.min(100, race.you + 100/RACE_LETTERS);
-      updateRace();
-      if(race.you >= 100){ finishRace(true); }
-    }
     flash(btn,"ok"); idx++;
     if(idx>=cur.p.length){
       haptic("medium"); sound("word");
       words++; bumpStats(false, true); hint("✓ "+cur.w+" 完成，下一词","");
       render();
-      if(appMode!=="race" && settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
+      if(settings.round > 0 && words >= settings.round){ setTimeout(settle, 420); }
       else setTimeout(nextWord, 260);
       return;
     } else { haptic("light"); sound("ok"); hint(""); }
@@ -421,37 +397,10 @@ function press(val, btn){
 }
 
 let settled = false;
-let appMode = "practice";
-const RACE_LETTERS = 60;          // 打对 60 个字母到终点
-const CPU_LPS = 2.2;              // 电脑平均速度：2.2 字母/秒（带随机波动）
-let race = { you:0, cpu:0, timer:null, start:0, over:false, win:false };
-function updateRace(){
-  $("racerYou").style.left = (4 + race.you * 0.92) + "%";
-  $("racerCpu").style.left = (4 + race.cpu * 0.92) + "%";
-}
-function startRace(){
-  clearInterval(race.timer);
-  race = { you:0, cpu:0, timer:null, start:Date.now(), over:false, win:false };
-  updateRace();
-  race.timer = setInterval(()=>{
-    if(race.over) return;
-    race.cpu += CPU_LPS * (0.65 + Math.random()*0.7) * 0.2 / RACE_LETTERS * 100;
-    if(race.cpu >= 100){ race.cpu = 100; updateRace(); finishRace(false); return; }
-    updateRace();
-  }, 200);
-}
-function finishRace(win){
-  if(race.over) return;
-  race.over = true; race.win = win;
-  clearInterval(race.timer);
-  updateRace();
-  setTimeout(settle, 450);
-}
 function reset(){
   settled = false;
   bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
-  hint(appMode==="race" ? "打对字母就前进，先到终点赢！" : "键盘上没有字母，靠肌肉记忆打拼音","");
-  if(appMode==="race") startRace(); else { clearInterval(race.timer); }
+  hint("键盘上没有字母，靠肌肉记忆打拼音","");
   nextWord();
 }
 function seg(id, attr, fn){
@@ -461,16 +410,10 @@ function seg(id, attr, fn){
     fn(b.dataset[attr]);
   });
 }
-seg("appModeSeg","app",v=>{
-  appMode=v;
-  $("raceTrack").classList.toggle("on", v==="race");
-  $("btnSettle").textContent = v==="race" ? "结束比赛" : "结算成绩";
-  reset();
-});
 seg("modeSeg","mode",v=>{ mode=v; settings.mode=v; saveSettings(); buildKeyboard(); reset(); });
 seg("bankSeg","bank",v=>{ bank=v; settings.bank=v; saveSettings(); reset(); });
 $("btnSkip").addEventListener("click", ()=>{ streak=0; nextWord(); render(); });
-$("btnSettle").addEventListener("click", ()=>{ if(appMode==="race") finishRace(false); else settle(); });
+$("btnSettle").addEventListener("click", settle);
 $("btnAgain").addEventListener("click", ()=>{ $("overlay").classList.remove("show"); reset(); });
 
 // 累计统计（跨局）：总按键/按对/完成词/局数
@@ -491,11 +434,8 @@ function settle(){
   if(settled) return; settled = true;
   try{ const s=loadStats(); s.games++; localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){}
   const acc = presses ? Math.round(correct/presses*100) : 0;
-  const isRace = appMode==="race";
-  const raceSecs = isRace ? Math.max(1, Math.round((Date.now()-race.start)/1000)) : 0;
-  const stars = isRace ? (race.win ? 3 : 0)
-    : acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
-  $("rTitle").textContent = isRace ? (race.win ? "🏆 你赢了！" : "惜败，再来一局") : "本局成绩";
+  const stars = acc>=95&&words>=5 ? 3 : acc>=85&&words>=3 ? 2 : acc>=70&&words>=1 ? 1 : 0;
+  $("rTitle").textContent = "本局成绩";
   $("rStars").textContent = "★★★".slice(0,stars) + "☆☆☆".slice(0,3-stars);
   $("rAcc").textContent = acc+"%";
   $("rWords").textContent = words;
@@ -505,9 +445,12 @@ function settle(){
   $("rBad").textContent = bad;
   const km=$("keymap"); km.innerHTML="";
   if(mode==="26"){
-    ROWS26.forEach(r=>{
-      const row=document.createElement("div"); row.className="row";
+    ROWS26.forEach((r,ri)=>{
+      const row=document.createElement("div"); row.className="row"+(ri===1?" r2":"");
+      const spacer=()=>{ const sp=document.createElement("div"); sp.className="spacer"; return sp; };
+      if(ri===2) row.appendChild(spacer());
       [...r].forEach(ch=>{ const k=document.createElement("div"); k.className="key"; k.textContent=ch.toUpperCase(); row.appendChild(k); });
+      if(ri===2) row.appendChild(spacer());
       km.appendChild(row);
     });
   } else {
@@ -519,7 +462,7 @@ function settle(){
     });
   }
   try{
-    const key="blindkb-best-"+mode+"-"+bank+(isRace?"-race":"");
+    const key="blindkb-best-"+mode+"-"+bank;
     const prev=JSON.parse(localStorage.getItem(key)||"null");
     if(!prev || acc>prev.acc || (acc===prev.acc && words>prev.words)){
       localStorage.setItem(key, JSON.stringify({acc,words,streak:bestStreak}));
@@ -528,9 +471,8 @@ function settle(){
       $("rBest").textContent = "历史最佳 "+prev.acc+"% · "+prev.words+" 词 · 连对 "+prev.streak;
     }
   }catch(e){ $("rBest").textContent=""; }
-  if(isRace && raceSecs) $("rBest").textContent += " · 用时 " + raceSecs + " 秒";
-  haptic(isRace ? (race.win ? "success" : "warning") : (stars>0 ? "success" : "light"));
-  if(isRace ? race.win : stars>0) sound("win"); else if(isRace) sound("bad");
+  haptic(stars>0 ? "success" : "light");
+  if(stars>0) sound("win");
   $("overlay").classList.add("show");
 }
 
@@ -633,6 +575,9 @@ document.addEventListener("keydown", e=>{
 document.addEventListener("gesturestart", e=>e.preventDefault());
 document.addEventListener("dblclick", e=>e.preventDefault());
 
+// 清掉旧版本遗留的竞速记录
+try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i);
+  if(k && k.endsWith("-race")) ks.push(k); } ks.forEach(k=>localStorage.removeItem(k)); }catch(e){}
 syncMainSegs();
 buildKeyboard();
 reset();
