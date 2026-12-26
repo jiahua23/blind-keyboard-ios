@@ -32,6 +32,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.userContentController.add(WeakScriptMessageHandler(self), name: "haptic")
+        config.userContentController.add(WeakScriptMessageHandler(self), name: "share")
         webView = WKWebView(frame: view.bounds, configuration: config)
         webView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         webView.isOpaque = false
@@ -52,6 +53,7 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
     // level: off 不震（网页一般不发），weak / medium / strong 强度档位，默认 medium
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
+        if message.name == "share" { handleShare(message); return }
         guard message.name == "haptic" else { return }
         var kind = ""
         var level = "medium"
@@ -91,6 +93,23 @@ final class ViewController: UIViewController, WKScriptMessageHandler {
         default:
             break
         }
+    }
+
+    // 网页结算页点「分享成绩」时调用：
+    // window.webkit.messageHandlers.share.postMessage({image: "<png base64>", filename: "..."})
+    // 弹系统分享面板，可存相册 / 发微信 / 发抖音等。
+    private func handleShare(_ message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any],
+              let b64 = body["image"] as? String,
+              let data = Data(base64Encoded: b64),
+              let image = UIImage(data: data) else { return }
+        let vc = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        if let pop = vc.popoverPresentationController {
+            pop.sourceView = view
+            pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            pop.permittedArrowDirections = []
+        }
+        present(vc, animated: true)
     }
 
     override var prefersStatusBarHidden: Bool { false }

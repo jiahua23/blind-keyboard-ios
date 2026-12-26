@@ -111,6 +111,7 @@
   .statlist{font-size:13px;line-height:1.9;opacity:.92}
   .card>button.danger{background:linear-gradient(180deg,#f87171,#dc2626)}
   .card>button.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+  .card>button.share{background:linear-gradient(180deg,#22d3ee,#0369a1);box-shadow:0 8px 22px rgba(14,116,144,.45)}
   .timer{display:none;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px}
   .timer.on{display:block}
   .timer.low{color:#f87171}
@@ -197,7 +198,8 @@
     <div class="keymap" id="keymap"></div>
     <div class="best" id="rHeat"></div>
     <div class="best" id="rBest"></div>
-    <button id="btnAgain">再来一局</button>
+    <button id="btnShare" class="share">分享成绩</button>
+    <button id="btnAgain" class="ghost">再来一局</button>
   </div>
 </div>
 
@@ -246,7 +248,7 @@
     </div>
     <button class="danger" id="btnClear">清除全部记录</button>
     <button class="ghost" id="btnCloseSettings">完成</button>
-    <div class="best" style="text-align:center">盲打键盘 v1.6 · 设置自动保存</div>
+    <div class="best" style="text-align:center">盲打键盘 v1.7 · 设置自动保存</div>
   </div>
 </div>
 
@@ -368,6 +370,8 @@ if(!BANKS[settings.bank]) settings.bank="daily";
 let mode = settings.mode, bank = settings.bank;
 let bag = [], cur = null, idx = 0;
 let presses=0, correct=0, near=0, bad=0, words=0, streak=0, bestStreak=0;
+let keyTimes=[];      // 本局每次按对的时间戳（ms），算打字节奏曲线
+let lastResult=null;  // 最近一次结算数据，分享图用
 
 const $ = id => document.getElementById(id);
 const kb = $("kb");
@@ -519,7 +523,7 @@ function press(val, btn){
   }
   bumpStats(hit, false);
   if(hit){
-    correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+    correct++; streak++; bestStreak=Math.max(bestStreak,streak); keyTimes.push(Date.now());
     flash(btn,"ok"); idx++;
     if(idx>=cur.p.length){ wordDone(); return; }
     else { haptic("light"); sound("ok"); hint(""); }
@@ -572,7 +576,7 @@ function selectT9(ch){
   const target=[...cur.w][idx];
   presses++;
   if(ch===target){
-    correct++; streak++; bestStreak=Math.max(bestStreak,streak);
+    correct++; streak++; bestStreak=Math.max(bestStreak,streak); keyTimes.push(Date.now());
     bumpStats(true,false);
     idx++; t9input="";
     if(idx>=[...cur.w].length){ wordDone(); return; }
@@ -617,7 +621,7 @@ function startTimed(){
 }
 function reset(){
   settled = false;
-  bag=[]; presses=correct=near=bad=words=streak=bestStreak=0;
+  bag=[]; presses=correct=near=bad=words=streak=bestStreak=0; keyTimes=[];
   sessionHeat={}; t9input="";
   stopTimed();
   if(playMode==="daily"){ dailyQueue=buildDailyQueue(); dailyPos=0; }
@@ -741,10 +745,258 @@ function settle(){
       }
     }
   }catch(e){ $("rBest").textContent=""; }
+  const ddNow=loadDaily();
+  const streakAlive = (ddNow.last===todayStr() || ddNow.last===todayStr(new Date(Date.now()-86400000)));
+  lastResult = {
+    acc, stars, words, correct, bestStreak, playMode, bank, mode,
+    streakDays: streakAlive ? ddNow.streak : 0,
+    times: keyTimes.slice(),
+    date: todayStr().replace(/-/g,".")
+  };
   haptic(stars>0 ? "success" : "light");
   if(stars>0) sound("win");
   $("overlay").classList.add("show");
 }
+
+// ---- 分享成绩图：Canvas 绘制 1080×1440 成绩卡（与效果图 v3 一致）----
+function rhythmData(r){
+  // 用本局按对时间戳算每秒速度曲线；限时模式按 60 秒整段，其余按实际用时
+  const times = r.times || [];
+  let dur = r.playMode==="timed" ? 60
+    : (times.length>1 ? Math.max(5,(times[times.length-1]-times[0])/1000) : 30);
+  const bins = 15, binSec = dur/bins, counts = new Array(bins).fill(0);
+  if(times.length){
+    const t0 = r.playMode==="timed" ? times[times.length-1]-60000 : times[0];
+    times.forEach(t=>{
+      let i = Math.floor((t-t0)/1000/binSec);
+      if(i<0) i=0; if(i>=bins) i=bins-1;
+      counts[i]++;
+    });
+  }
+  let speeds = counts.map(c=>c/binSec);
+  // 三点平滑，曲线更自然
+  speeds = speeds.map((v,i)=>{
+    const a=speeds[Math.max(0,i-1)], b=v, c=speeds[Math.min(bins-1,i+1)];
+    return (a+2*b+c)/4;
+  });
+  const peak = Math.max(0,...speeds);
+  const avg = dur>0 ? r.correct/dur : 0;
+  return {speeds, peak, avg, dur};
+}
+function verdictText(r){
+  if(r.acc>=95) return ["今日手感拉满，键位全在","指尖"];
+  if(r.acc>=85) return ["稳扎稳打，肌肉记忆在","成形"];
+  if(r.acc>=70) return ["渐入佳境，继续","盲打"];
+  if(r.words>=1) return ["万事开头难，键位慢慢","摸熟"];
+  return ["键盘上没有字母，靠","肌肉记忆"];
+}
+function drawShareCard(r){
+  const cv=document.createElement("canvas"); cv.width=1080; cv.height=1440;
+  const x=cv.getContext("2d"); x.scale(2,2);
+  const W=540,H=720, FONT='-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif';
+  // 背景：深蓝 + 青色极光
+  let g=x.createLinearGradient(0,0,W*0.3,H);
+  g.addColorStop(0,"#0b1530"); g.addColorStop(.58,"#070d1f"); g.addColorStop(1,"#050914");
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  const glow=(cx,cy,rad,color)=>{
+    const rg=x.createRadialGradient(cx,cy,0,cx,cy,rad);
+    rg.addColorStop(0,color); rg.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=rg; x.fillRect(cx-rad,cy-rad,rad*2,rad*2);
+  };
+  glow(65,-43,300,"rgba(37,99,235,.55)");
+  glow(518,43,260,"rgba(34,211,238,.28)");
+  glow(270,821,340,"rgba(14,116,144,.42)");
+  const rr=(a,b,w,h,rad)=>{ x.beginPath(); x.moveTo(a+rad,b);
+    x.arcTo(a+w,b,a+w,b+h,rad); x.arcTo(a+w,b+h,a,b+h,rad);
+    x.arcTo(a,b+h,a,b,rad); x.arcTo(a,b,a+w,b,rad); x.closePath(); };
+  const glass=(a,b,w,h,rad)=>{
+    x.save();
+    x.shadowColor="rgba(0,0,0,.42)"; x.shadowBlur=21; x.shadowOffsetY=9;
+    const lg=x.createLinearGradient(a,b,a+w,b+h);
+    lg.addColorStop(0,"rgba(255,255,255,.13)"); lg.addColorStop(.55,"rgba(255,255,255,.05)");
+    lg.addColorStop(1,"rgba(255,255,255,.08)");
+    rr(a,b,w,h,rad); x.fillStyle=lg; x.fill();
+    x.restore();
+    rr(a,b,w,h,rad); x.strokeStyle="rgba(255,255,255,.18)"; x.lineWidth=1; x.stroke();
+    x.beginPath(); x.moveTo(a+rad,b+0.5); x.lineTo(a+w-rad,b+0.5);
+    x.strokeStyle="rgba(255,255,255,.32)"; x.stroke();
+  };
+  const text=(t,a,b,size,weight,color,align,spacing)=>{
+    x.font=weight+" "+size+"px "+FONT; x.fillStyle=color; x.textAlign=align||"left";
+    try{ x.letterSpacing=(spacing||0)+"px"; }catch(e){}
+    x.fillText(t,a,b); try{ x.letterSpacing="0px"; }catch(e){}
+  };
+  // 顶部：图标 + 标题 + 日期/模式
+  const ix=40, iy=64, isz=56;
+  x.save(); x.shadowColor="rgba(14,80,180,.45)"; x.shadowBlur=13; x.shadowOffsetY=6;
+  const ig=x.createLinearGradient(ix,iy,ix+isz,iy+isz);
+  ig.addColorStop(0,"#2f6df6"); ig.addColorStop(1,"#0e7490");
+  rr(ix,iy,isz,isz,15); x.fillStyle=ig; x.fill(); x.restore();
+  const cell=(isz-22-9)/3;
+  for(let row=0;row<3;row++) for(let col=0;col<3;col++){
+    const hot=(row===1&&col>0);
+    x.save();
+    if(hot){ x.shadowColor="rgba(103,232,249,.9)"; x.shadowBlur=4; }
+    x.fillStyle=hot?"#67e8f9":"rgba(255,255,255,.88)";
+    x.beginPath();
+    x.arc(ix+11+cell/2+col*(cell+4.5), iy+11+cell/2+row*(cell+4.5), cell/2.4, 0, 7);
+    x.fill(); x.restore();
+  }
+  text("盲打键盘",110,94,27,700,"#fff","left",2);
+  text("键盘上没有字母 · 靠肌肉记忆打拼音",110,116,12.5,400,"rgba(219,234,254,.68)","left",1.5);
+  const modeLabel = r.playMode==="daily" ? "每日一练"
+    : r.playMode==="timed" ? "限时 60 秒"
+    : "练习 · " + ({daily:"日常高频",idiom:"成语",article:"文章"}[r.bank]||"日常高频");
+  text(r.date,500,88,12,400,"rgba(219,234,254,.55)","right",2);
+  text(modeLabel,500,110,12,400,"rgba(219,234,254,.55)","right",2);
+  // 主卡：准度大数字 + 星级 + 评语
+  const hy=140, hh=210;
+  glass(40,hy,460,hh,24);
+  x.save(); rr(40,hy,460,hh,24); x.clip();
+  glow(500,hy-20,170,"rgba(56,189,248,.30)"); x.restore();
+  text("准 度",68,hy+42,13,400,"rgba(191,219,254,.75)","left",5);
+  const bigGrad=x.createLinearGradient(0,hy+55,0,hy+160);
+  bigGrad.addColorStop(.3,"#ffffff"); bigGrad.addColorStop(1,"#a5d8ff");
+  x.save(); x.shadowColor="rgba(56,189,248,.28)"; x.shadowBlur=13; x.shadowOffsetY=5;
+  x.font="800 104px "+FONT; x.fillStyle=bigGrad; x.textAlign="left";
+  const accStr=String(r.acc); x.fillText(accStr,66,hy+158);
+  const accW=x.measureText(accStr).width;
+  x.font="700 44px "+FONT; x.fillText("%",66+accW+4,hy+158); x.restore();
+  const starPath=(cx,cy,rad)=>{
+    x.beginPath();
+    for(let i=0;i<10;i++){
+      const ang=-Math.PI/2+i*Math.PI/5, rad2=i%2?rad*0.46:rad;
+      const px=cx+Math.cos(ang)*rad2, py=cy+Math.sin(ang)*rad2;
+      i?x.lineTo(px,py):x.moveTo(px,py);
+    }
+    x.closePath();
+  };
+  for(let i=0;i<3;i++){
+    const cx=392+i*42, cy=hy+128;
+    x.save();
+    if(i<r.stars){
+      x.shadowColor="rgba(251,191,36,.5)"; x.shadowBlur=7; x.shadowOffsetY=3;
+      const sg=x.createLinearGradient(0,cy-17,0,cy+17);
+      sg.addColorStop(0,"#fde68a"); sg.addColorStop(.55,"#fbbf24"); sg.addColorStop(1,"#d97706");
+      starPath(cx,cy,17); x.fillStyle=sg; x.fill();
+    } else { starPath(cx,cy,17); x.fillStyle="rgba(255,255,255,.16)"; x.fill(); }
+    x.restore();
+  }
+  const vt=verdictText(r);
+  x.font="600 17px "+FONT; x.textAlign="left";
+  x.fillStyle="rgba(255,255,255,.94)"; x.fillText(vt[0],68,hy+190);
+  const vtW=x.measureText(vt[0]).width;
+  x.fillStyle="#7dd3fc"; x.fillText(vt[1],68+vtW,hy+190);
+  // 三格数据
+  const sy=364, sh=102, sw=(460-24)/3;
+  const stat1 = r.playMode==="timed"
+    ? [String(r.correct),"","60 秒打对字母"]
+    : [String(r.correct),"","本局打对字母"];
+  const stats=[stat1,[String(r.bestStreak),"","最高连对"],[String(r.streakDays),"天","连打打卡"]];
+  stats.forEach((st,i)=>{
+    const a=40+i*(sw+12);
+    glass(a,sy,sw,sh,20);
+    x.font="800 35px "+FONT; x.textAlign="center"; x.fillStyle="#fff";
+    const numW=x.measureText(st[0]).width;
+    const unitW=st[1]?x.measureText(st[1]).width*0.46+4:0;
+    const dotW=i===2?16:0;
+    let tx=a+sw/2-(numW+unitW+dotW)/2;
+    if(i===2){
+      x.save(); x.shadowColor="rgba(251,146,60,.95)"; x.shadowBlur=5;
+      x.fillStyle="#fb923c"; x.beginPath(); x.arc(tx+4,sy+50,3.5,0,7); x.fill(); x.restore();
+      tx+=dotW; x.fillStyle="#fff";
+    }
+    x.textAlign="left"; x.fillText(st[0],tx,sy+58);
+    if(st[1]){ x.font="600 16px "+FONT; x.fillStyle="rgba(219,234,254,.8)";
+      x.fillText(st[1],tx+numW+3,sy+58); }
+    text(st[2],a+sw/2,sy+84,12.5,400,"rgba(219,234,254,.66)","center",1.5);
+  });
+  // 打字节奏曲线
+  const cy0=480, chh=178;
+  glass(40,cy0,460,chh,24);
+  const rd=rhythmData(r);
+  text("打字节奏",62,cy0+34,13,400,"rgba(219,234,254,.78)","left",4);
+  text("平均 "+rd.avg.toFixed(1)+" 键/秒",478,cy0+34,11,400,"rgba(219,234,254,.55)","right",1);
+  const chartX=62, chartW=416, chartTop=cy0+58, chartH=82;
+  x.save(); x.strokeStyle="rgba(191,219,254,.13)"; x.lineWidth=1; x.setLineDash([3,5]);
+  for(let i=0;i<4;i++){ const yy=chartTop+chartH*i/3;
+    x.beginPath(); x.moveTo(chartX,yy); x.lineTo(chartX+chartW,yy); x.stroke(); }
+  x.restore();
+  const yMax=Math.max(rd.peak*1.3, rd.avg*1.8, 1);
+  const pts=rd.speeds.map((v,i)=>[
+    chartX+chartW*i/(rd.speeds.length-1),
+    chartTop+chartH-(v/yMax)*chartH
+  ]);
+  const curvePath=()=>{
+    x.beginPath(); x.moveTo(pts[0][0],pts[0][1]);
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[Math.max(0,i-1)], p1=pts[i], p2=pts[i+1], p3=pts[Math.min(pts.length-1,i+2)];
+      x.bezierCurveTo(
+        p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6,
+        p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6,
+        p2[0], p2[1]);
+    }
+  };
+  curvePath();
+  x.lineTo(chartX+chartW,chartTop+chartH); x.lineTo(chartX,chartTop+chartH); x.closePath();
+  const fillGrad=x.createLinearGradient(0,chartTop,0,chartTop+chartH);
+  fillGrad.addColorStop(0,"rgba(34,211,238,.38)"); fillGrad.addColorStop(1,"rgba(34,211,238,0)");
+  x.fillStyle=fillGrad; x.fill();
+  x.save(); x.shadowColor="rgba(34,211,238,.8)"; x.shadowBlur=7;
+  curvePath();
+  const lineGrad=x.createLinearGradient(chartX,0,chartX+chartW,0);
+  lineGrad.addColorStop(0,"#38bdf8"); lineGrad.addColorStop(.7,"#22d3ee"); lineGrad.addColorStop(1,"#67e8f9");
+  x.strokeStyle=lineGrad; x.lineWidth=3; x.lineCap="round"; x.stroke(); x.restore();
+  if(rd.peak>0){
+    let pi=0; rd.speeds.forEach((v,i)=>{ if(v>rd.speeds[pi]) pi=i; });
+    const px=pts[pi][0], py=pts[pi][1];
+    x.fillStyle="rgba(103,232,249,.22)"; x.beginPath(); x.arc(px,py,10,0,7); x.fill();
+    x.fillStyle="#a5f3fc"; x.strokeStyle="#0891b2"; x.lineWidth=1.5;
+    x.beginPath(); x.arc(px,py,4.5,0,7); x.fill(); x.stroke();
+    const label="峰值 "+rd.peak.toFixed(1)+" 键/秒";
+    x.font="600 12.5px "+FONT;
+    const lw=x.measureText(label).width;
+    const lx=Math.min(Math.max(px-lw/2,chartX),chartX+chartW-lw);
+    text(label,lx,Math.max(py-16,cy0+50),12.5,600,"#a5f3fc","left",1);
+  }
+  const fmtT=s=> s>=90 ? (Math.round(s/6)/10)+"分" : Math.round(s)+"s";
+  for(let i=0;i<5;i++){
+    const a=chartX+chartW*i/4;
+    text(fmtT(rd.dur*i/4),a,chartTop+chartH+24,10.5,400,"rgba(191,219,254,.5)",
+      i===0?"left":i===4?"right":"center",1);
+  }
+  // 底部口号
+  x.font="600 16px "+FONT; x.textAlign="left"; x.fillStyle="#fff";
+  x.fillText("你能盲打到第",40,690);
+  const swW=x.measureText("你能盲打到第").width;
+  x.fillStyle="#7dd3fc"; x.fillText("几关",40+swW,690);
+  const swW2=x.measureText("几关").width;
+  x.fillStyle="#fff"; x.fillText("？",40+swW+swW2,690);
+  text("BLIND KEYBOARD",500,690,11,400,"rgba(219,234,254,.5)","right",3);
+  // 暗角
+  const vg=x.createRadialGradient(270,302,200,270,302,520);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.42)");
+  x.fillStyle=vg; x.fillRect(0,0,W,H);
+  return cv;
+}
+function shareScore(){
+  if(!lastResult) return;
+  try{
+    const cv=drawShareCard(lastResult);
+    const dataUrl=cv.toDataURL("image/png");
+    const bridge=window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.share;
+    if(bridge){
+      bridge.postMessage({image:dataUrl.split(",")[1], filename:"盲打键盘成绩.png"});
+    } else {
+      const a=document.createElement("a");
+      a.href=dataUrl; a.download="盲打键盘成绩.png";
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    haptic("medium");
+  }catch(e){ hint("分享图生成失败，再试一次","bad"); }
+}
+$("btnShare").addEventListener("click", shareScore);
+
 
 // ---- 设置页 ----
 function syncSeg(id, val){
